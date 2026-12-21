@@ -12,7 +12,7 @@ export const config = {
   derniereMiseAJourLegale: "22 décembre 2026",
 
   /** Code du site sur goatcounter.com (compteur de visites sans cookie). Vide = désactivé. */
-  compteur: "kezako-anime",
+  compteur: "kezako",
 
   /**
    * Publicité et consentement : désactivés. Avant d'activer la publicité,
