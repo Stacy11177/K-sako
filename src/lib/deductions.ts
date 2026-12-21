@@ -38,7 +38,7 @@ function deduireQuantite(cases: Case[]): string | null {
   // Une réponse sans fin reste possible tant que rien ne la borne par le haut.
   let sansFin = true;
   for (const c of cases) {
-    const n = Number(c.valeur);
+    const n = parseInt(c.valeur, 10); // « 1 (film) » compte pour 1
     if (c.fleche === "bas") sansFin = false;
     if (Number.isNaN(n)) continue; // Proposition sans fin : on sait seulement que la réponse en a une.
     const proche = c.statut === "jaune";

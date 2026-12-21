@@ -80,3 +80,6 @@ export function chercher<T extends Cherchable>(
     .slice(0, limite)
     .map((r) => r.item);
 }
+
+/** Premier alias en lettres latines : un titre japonais n'aide pas à reconnaître l'œuvre. */
+export const aliasLisible = (alias: string[]) => alias.find((a) => /^[\p{Script=Latin}\p{N}\p{P}\p{S}\p{Z}\p{M}]+$/u.test(a));

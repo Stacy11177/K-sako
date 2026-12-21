@@ -24,7 +24,7 @@ export const MODES: Mode[] = [
       "Propose un anime : chaque case te dit si tu brûles.",
       COULEURS,
       `Jaune aussi pour une année à 3 ans près ou un nombre d'épisodes à 20 % près. ${FLECHES}`,
-      "Année et épisodes sont ceux de la première série diffusée, pas des suites. Les films ne sont pas dans le jeu.",
+      "Année et épisodes sont ceux de la première série diffusée, pas des suites. Un film compte pour 1 épisode.",
       "Deux indices : les emojis après 4 essais, le personnage principal après 7.",
     ],
   },

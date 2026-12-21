@@ -58,7 +58,7 @@ export function comparerAnimes(p: Anime, r: Anime): Case[] {
     { label: "Année", valeur: String(p.annee), ...comparerAnnees(p.annee, r.annee) },
     {
       label: "Épisodes",
-      valeur: p.episodes === null ? "En cours" : String(p.episodes),
+      valeur: p.film ? "1 (film)" : p.episodes === null ? "En cours" : String(p.episodes),
       ...comparerQuantites(p.episodes, r.episodes),
     },
     { label: "Studio", valeur: liste(p.studios), statut: comparerEnsembles(p.studios, r.studios) },

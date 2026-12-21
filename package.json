@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "data:anilist": "node scripts/fetch-anilist.ts",
+    "data:magazines": "node scripts/fetch-magazines.ts",
     "data:build": "node scripts/build-data.ts",
     "data:calendar": "node scripts/build-calendar.ts",
     "data": "npm run data:build && npm run data:calendar"

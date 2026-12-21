@@ -1,24 +1,44 @@
 // Fusionne les sources écrites à la main (data/) et le cache AniList s'il existe,
 // vérifie la cohérence, puis écrit les fichiers utilisés par le site (src/data/).
 import {
-  aliasDepuis, deduireCadre, deduirePublic, type MediaAniList, type PersonnageAniList,
+  aliasDepuis, deduireCadre, deduirePublic, type MediaAniList, nomMagazine, type PersonnageAniList,
   traduireGenres, traduireSource, traduireStatut, traduireStudios, trouverMedia,
 } from "./anilist.ts";
 import { ecrireListe, lire, lireSiPresent } from "./fichiers.ts";
 import { compacter } from "../src/lib/search.ts";
 import type { Anime, Citation, Manga, Personnage } from "../src/lib/types.ts";
 
-const MAX_ANIMES = 500;
+const MAX_ANIMES = 1150;
+const MAX_FILMS = 140;
+const MAX_MANGAS = 1000;
+/** Les titres officiels viennent en premier ; au-delà, ce sont surtout des langues peu utiles ici. */
+const MAX_ALIAS = 8;
 type Titres = Record<string, { fr: string; alias: string[] }>;
 const titres = lire<{ animes: Titres; mangas: Titres }>("data/titres-fr.json");
 const cache = {
   animes: lireSiPresent<MediaAniList[]>("data/anilist-cache/animes.json", []),
+  films: lireSiPresent<MediaAniList[]>("data/anilist-cache/films.json", []),
+  magazines: lireSiPresent<{ idAniList?: number; idMal?: number; magazine: string }[]>("data/anilist-cache/magazines.json", []),
   mangas: lireSiPresent<MediaAniList[]>("data/anilist-cache/mangas.json", []),
   personnages: lireSiPresent<PersonnageAniList[]>("data/anilist-cache/personnages.json", []),
 };
 /** Titre français, emojis et corrections pour les animés venus d'AniList. */
 const complements = lire<Record<string, { titre: string } & Partial<SourceAnime>>>("data/sources/complements.json");
 const exclus = new Set(lire<{ animes: number[] }>("data/exclusions.json").animes);
+const inclusions = lire<{ animes: number[]; films: number[]; mangas: Record<number, string>; recherches: { titre: string; annee: number; fr?: string; studios?: string[] }[] }>("data/inclusions.json");
+const inclus = new Set([...inclusions.animes, ...inclusions.films]);
+const titreCherche = new Map<number, string>();
+/** Studio ajouté à la main quand AniList ne le connaît pas. */
+const studioCherche = new Map<number, string[]>();
+for (const r of inclusions.recherches) {
+  const m = trouverMedia(cache.animes, [r.titre], r.annee);
+  if (!m) console.log(`Recherche sans résultat : ${r.titre} (${r.annee})`);
+  else {
+    inclus.add(m.id);
+    if (r.fr) titreCherche.set(m.id, r.fr);
+    if (r.studios) studioCherche.set(m.id, r.studios);
+  }
+}
 const erreurs: string[] = [];
 const exiger = (ok: unknown, message: string) => { if (!ok) erreurs.push(message); };
 
@@ -60,26 +80,33 @@ const animes: Anime[] = lire<SourceAnime[]>("data/sources/animes.json").map((a) 
 });
 
 const titresPris = new Set(animes.flatMap((a) => [a.titre, ...a.alias].map(compacter)));
-for (const m of cache.animes) {
-  if (animes.length >= MAX_ANIMES) break;
-  const studios = traduireStudios(m.studios?.nodes.map((s) => s.name) ?? []);
+let films = 0;
+/** Les œuvres choisies d'abord : la limite ne doit pas les évincer. */
+const prioritaires = (liste: MediaAniList[]) => [...liste.filter((m) => inclus.has(m.id)), ...liste.filter((m) => !inclus.has(m.id))];
+for (const m of [...prioritaires(cache.animes), ...prioritaires(cache.films)]) {
+  const film = m.format === "MOVIE";
+  if (film ? films >= MAX_FILMS : animes.length >= MAX_ANIMES) continue;
+  const studios = studioCherche.get(m.id) ?? traduireStudios(m.studios?.nodes.map((s) => s.name) ?? []);
   const genres = traduireGenres(m.genres);
   const source = traduireSource(m.source);
-  const titre = complements[`al-${m.id}`]?.titre ?? m.title.english ?? m.title.romaji;
+  const titre = complements[`al-${m.id}`]?.titre ?? titreCherche.get(m.id) ?? m.title.english ?? m.title.romaji;
   const fini = m.status === "FINISHED" && m.episodes;
-  if (m.suite || utilises.has(m.id) || !m.startDate.year || !titre || !source || !studios.length || !genres.length) continue;
+  const voulu = inclus.has(m.id);
+  if ((m.suite && !voulu) || utilises.has(m.id) || !m.startDate.year || !titre || !source || !studios.length || !genres.length) continue;
   // Site tout public ; et pas de seconde adaptation portant le même titre.
-  if (exclus.has(m.id) || m.genres.includes("Ecchi") || titresPris.has(compacter(titre))) continue;
+  if (exclus.has(m.id) || (m.genres.includes("Ecchi") && !voulu) || titresPris.has(compacter(titre))) continue;
   if (!fini && m.status !== "RELEASING") continue;
   const id = `al-${m.id}`;
   const { titre: _, ...corrections } = complements[id] ?? {};
   popularite.set(id, m.popularity);
+  titresPris.add(compacter(titre));
+  if (film) films++;
   animes.push({
-    id, titre, alias: aliasUniques(titre, aliasDepuis(m)),
+    id, titre, alias: aliasUniques(titre, aliasDepuis(m)).slice(0, MAX_ALIAS),
     annee: m.startDate.year, studios, genres, public: deduirePublic(m), source, cadre: deduireCadre(m),
-    episodes: fini ? m.episodes! : null, emojis: [], heros: m.heros ?? "",
+    episodes: film ? 1 : fini ? m.episodes! : null, ...(film && { film }), emojis: [], heros: m.heros ?? "",
     ...corrections,
-    ...(m.coverImage?.medium && { jaquette: m.coverImage.medium }),
+    ...(m.coverImage?.medium && !m.genres.includes("Ecchi") && { jaquette: m.coverImage.medium }),
   });
 }
 // Du plus au moins populaire ; sans cache, l'ordre du fichier source fait foi.
@@ -87,6 +114,7 @@ if (popularite.size) animes.sort((a, b) => (popularite.get(b.id) ?? 0) - (popula
 
 // --- Mangas -----------------------------------------------------------------
 type SourceManga = Omit<Manga, "titre" | "alias"> & { aVerifier?: string };
+const mangasUtilises = new Set<number>();
 const populariteMangas = new Map<string, number>();
 const nonVerifies: string[] = [];
 const mangas: Manga[] = lire<SourceManga[]>("data/sources/mangas.json").flatMap(({ aVerifier, ...s }) => {
@@ -101,12 +129,45 @@ const mangas: Manga[] = lire<SourceManga[]>("data/sources/mangas.json").flatMap(
     nonVerifies.push(`${t.fr} (${aVerifier ?? "tomes"})`);
     return [];
   }
-  if (m) populariteMangas.set(s.id, m.popularity);
+  if (m) {
+    populariteMangas.set(s.id, m.popularity);
+    mangasUtilises.add(m.id);
+  }
   return [{
     ...s, titre: t.fr, alias: aliasUniques(t.fr, [...t.alias, ...(m ? aliasDepuis(m) : [])]), statut, tomes,
     ...(m?.coverImage?.medium && { jaquette: m.coverImage.medium }),
   }];
 });
+
+// Le reste vient d'AniList, à condition que Kitsu connaisse le magazine.
+const parAniList = new Map(cache.magazines.map((x) => [x.idAniList, x.magazine]));
+const parMal = new Map(cache.magazines.map((x) => [x.idMal, x.magazine]));
+const mangasPris = new Set(mangas.flatMap((m) => [m.titre, ...m.alias].map(compacter)));
+// Même orthographe que les fiches écrites à la main : « Eiichirou Oda » → « Eiichirō Oda ».
+const auteursConnus = new Map(mangas.flatMap((m) => m.auteurs).map((a) => [compacter(a), a]));
+// Titre français de l'anime du même nom, s'il existe.
+const titreAnime = new Map(animes.filter((a) => !a.film).flatMap((a) => [a.titre, ...a.alias].map((x) => [compacter(x), a.titre] as const)));
+for (const m of cache.mangas) {
+  if (mangas.length >= MAX_MANGAS) break;
+  const magazine = parAniList.get(m.id) ?? (m.idMal ? parMal.get(m.idMal) : undefined)
+    ?? inclusions.mangas[m.id] ?? (["KR", "CN", "TW"].includes(m.countryOfOrigin ?? "") ? "Webtoon en ligne" : undefined);
+  const statut = traduireStatut(m.status);
+  const auteurs = [...new Set((m.auteurs ?? []).map((a) => auteursConnus.get(compacter(a)) ?? a))].slice(0, 3);
+  const romaji = m.title.romaji ?? "";
+  const titre = titres.mangas[`al-${m.id}`]?.fr ?? titreAnime.get(compacter(romaji)) ?? m.title.english ?? romaji;
+  if (mangasUtilises.has(m.id) || !magazine || !statut || !auteurs.length || !m.startDate.year || !titre) continue;
+  if (statut === "Terminé" && !m.volumes) continue;
+  if ((m.genres.includes("Ecchi") && !(m.id in inclusions.mangas)) || /colou?red|full color|anthology/i.test(titre + romaji)) continue;
+  if (mangasPris.has(compacter(titre)) || mangasPris.has(compacter(romaji))) continue;
+  const id = `al-${m.id}`;
+  mangasPris.add(compacter(titre)).add(compacter(romaji));
+  populariteMangas.set(id, m.popularity);
+  mangas.push({
+    id, titre, alias: aliasUniques(titre, aliasDepuis(m)).slice(0, MAX_ALIAS), auteurs, magazine: nomMagazine(magazine), annee: m.startDate.year,
+    tomes: statut === "Terminé" ? m.volumes! : null, statut,
+    ...(m.coverImage?.medium && !m.genres.includes("Ecchi") && { jaquette: m.coverImage.medium }),
+  });
+}
 
 if (populariteMangas.size) mangas.sort((a, b) => (populariteMangas.get(b.id) ?? 0) - (populariteMangas.get(a.id) ?? 0));
 
