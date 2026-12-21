@@ -4,15 +4,15 @@ export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const config = {
   nom: "Kézako",
   accroche: "Devine l'anime du jour",
-  origine: process.env.NEXT_PUBLIC_ORIGINE ?? "https://stacy11177.github.io",
-  depot: `https://github.com/${process.env.NEXT_PUBLIC_DEPOT ?? "Stacy11177/K-sako"}`,
+  origine: process.env.NEXT_PUBLIC_ORIGINE ?? "https://kezako-anime.github.io",
+  depot: `https://github.com/${process.env.NEXT_PUBLIC_DEPOT ?? "kezako-anime/kezako-anime.github.io"}`,
 
   /** Laisser vide pour rester anonyme (possible seulement pour un site non professionnel). */
   editeur: { nom: "", email: "" },
-  derniereMiseAJourLegale: "21 décembre 2026",
+  derniereMiseAJourLegale: "22 décembre 2026",
 
   /** Code du site sur goatcounter.com (compteur de visites sans cookie). Vide = désactivé. */
-  compteur: "",
+  compteur: "kezako-anime",
 
   /**
    * Publicité et consentement : désactivés. Avant d'activer la publicité,
