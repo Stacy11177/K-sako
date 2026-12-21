@@ -43,16 +43,22 @@ const SOURCES: Record<string, string> = {
   ORIGINAL: "Original", VIDEO_GAME: "Jeu vidéo", GAME: "Jeu vidéo", VISUAL_NOVEL: "Visual novel",
 };
 
+/** Un seul nom par studio : AniList mélange capitales, anciens noms et variantes. */
 const STUDIOS: Record<string, string> = {
-  "MADHOUSE": "Madhouse", "bones": "Bones", "TOEI ANIMATION": "Toei Animation", "WIT STUDIO": "Wit Studio",
-  "Pierrot": "Studio Pierrot", "Studio DEEN": "Studio Deen", "SHAFT": "Shaft", "TRIGGER": "Trigger",
-  "Nippon Sunrise": "Sunrise", "LIDENFILMS": "Liden Films", "SILVER LINK.": "Silver Link", "GONZO": "Gonzo",
-  "CloverWorks": "CloverWorks", "OLM Team Yoshioka": "OLM", "Tatsunoko Productions": "Tatsunoko Production",
+  pierrot: "Studio Pierrot", "studio gallop": "Gallop", "tokyo movie shinsha": "TMS Entertainment", "8-bit": "8bit",
+  "nippon sunrise": "Sunrise", lidenfilms: "Liden Films", "silver link.": "Silver Link", ajiado: "Ajia-do",
+  appp: "A.P.P.P.", "tsuchida productions": "Tsuchida Production", "tatsunoko productions": "Tatsunoko Production",
 };
+const GRAPHIES = [
+  "8bit", "Arms", "Bones", "Brain's Base", "Bug Films", "CloverWorks", "David Production", "Doga Kobo", "Egg Firm", "Gainax", "Gonzo",
+  "J.C.Staff", "Lerche", "Madhouse", "Nexus", "P.A.Works", "Shaft", "Studio Deen", "Toei Animation", "Trigger", "White Fox", "Wit Studio",
+];
+const parNom = new Map(GRAPHIES.map((n) => [n.toLowerCase(), n]));
+const nomStudio = (n: string) => STUDIOS[n.toLowerCase()] ?? parNom.get(n.toLowerCase()) ?? n;
 
 export const traduireGenres = (genres: string[]) => genres.flatMap((g) => GENRES[g] ?? []);
 export const traduireSource = (source: string | null | undefined) => (source ? SOURCES[source] : undefined);
-export const traduireStudios = (noms: string[]) => [...new Set(noms.map((n) => STUDIOS[n] ?? n))];
+export const traduireStudios = (noms: string[]) => [...new Set(noms.map(nomStudio))];
 export const traduireStatut = (statut: string) =>
   ({ RELEASING: "En cours", HIATUS: "En pause", FINISHED: "Terminé" })[statut];
 

@@ -5,8 +5,7 @@
 //
 // Conditions d'AniList respectées : requêtes espacées, volume limité aux cibles
 // ci-dessous, réponses conservées dans le dépôt, aucune image téléchargée.
-import { mkdirSync } from "node:fs";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { type MediaAniList, type PersonnageAniList, trouverMedia } from "./anilist.ts";
 import { chemin, ecrireListe, lire } from "./fichiers.ts";
 
@@ -30,6 +29,7 @@ async function interroger<T>(query: string, variables: object = {}): Promise<T> 
         signal: AbortSignal.timeout(30_000),
       });
     } catch (e) {
+      console.log(`  Pas de réponse (${(e as Error).message}), essai ${essai}`);
       if (essai >= 4) throw new Error(`AniList injoignable (${(e as Error).message}). Vérifiez l'accès à ${API}.`);
     }
     if (rep) {
@@ -39,7 +39,9 @@ async function interroger<T>(query: string, variables: object = {}): Promise<T> 
       if (rep.status !== 429 && rep.status < 500)
         throw new Error(`AniList ${rep.status} : ${corps?.errors?.[0]?.message ?? "réponse inattendue"}`);
       if (essai >= 6) throw new Error(`AniList répond ${rep.status} après ${essai} essais`);
-      await attendre((Number(rep.headers.get("retry-after")) || 10 * essai) * 1000);
+      const pause = Number(rep.headers.get("retry-after")) || 10 * essai;
+      console.log(`  AniList demande une pause (${rep.status}) : ${pause} s`);
+      await attendre(pause * 1000);
     }
   }
 }
@@ -87,6 +89,10 @@ async function medias(type: "ANIME" | "MANGA", cible: number, champs: string): P
   return liste;
 }
 
+/** AniList écrit les voyelles longues en toutes lettres : ō → ou, ū → uu. */
+const requete = (t: { fr: string; alias: string[] }) =>
+  (t.alias[0] ?? t.fr).replace(/ō/gi, "ou").replace(/ū/gi, "uu");
+
 /** Œuvres choisies à la main mais absentes du haut du classement (classiques surtout). */
 async function completer(
   liste: MediaAniList[],
@@ -101,7 +107,8 @@ async function completer(
   console.log(`  ${type} : ${absentes.length} œuvres à chercher par titre`);
   for (let i = 0; i < absentes.length; i += 8) {
     const lot = absentes.slice(i, i + 8);
-    const variables = Object.fromEntries(lot.map((v, j) => [`t${j}`, titres[v.id].alias[0] ?? titres[v.id].fr]));
+    const variables = Object.fromEntries(lot.map((v, j) => [`t${j}`, requete(titres[v.id])]));
+    console.log(`  ${type} : recherche ${i + 1} à ${i + lot.length}`);
     const d = await interroger<Record<string, { media: Brut[] }>>(
       `query(${lot.map((_, j) => `$t${j}:String`).join(",")}){${lot
         .map(
@@ -140,14 +147,14 @@ async function personnages(cible: number): Promise<PersonnageAniList[]> {
   return liste.slice(0, cible);
 }
 
-async function etape(nom: string, recuperer: () => Promise<unknown[]>) {
+async function etape(nom: string, recuperer: () => Promise<unknown[]>, ajouter?: (liste: any[]) => Promise<void>) {
   const fichier = `data/anilist-cache/${nom}.json`;
-  if (!refaire && existsSync(chemin(fichier))) {
-    console.log(`${nom} : déjà en cache (--refresh pour actualiser)`);
-    return;
-  }
-  console.log(`${nom} :`);
-  const liste = await recuperer();
+  const enCache = !refaire && existsSync(chemin(fichier));
+  console.log(`${nom} :${enCache ? " déjà en cache (--refresh pour actualiser)" : ""}`);
+  const liste = enCache ? lire<unknown[]>(fichier) : await recuperer();
+  if (!enCache) ecrireListe(fichier, liste);
+  // Même avec un cache, on va chercher les fiches ajoutées à la main depuis.
+  await ajouter?.(liste as any[]);
   ecrireListe(fichier, liste);
   console.log(`${nom} : ${liste.length} entrées enregistrées`);
 }
@@ -158,16 +165,10 @@ const titres = lire<{ animes: Titres; mangas: Titres }>("data/titres-fr.json");
 const choisis = (f: string) => lire<{ id: string; annee: number }[]>(`data/sources/${f}.json`);
 
 try {
-  await etape("animes", async () => {
-    const l = await medias("ANIME", CIBLES.animes, ANIME);
-    await completer(l, "ANIME", ANIME, choisis("animes"), titres.animes);
-    return l;
-  });
-  await etape("mangas", async () => {
-    const l = await medias("MANGA", CIBLES.mangas, MANGA);
-    await completer(l, "MANGA", MANGA, choisis("mangas"), { ...titres.animes, ...titres.mangas });
-    return l;
-  });
+  await etape("animes", () => medias("ANIME", CIBLES.animes, ANIME),
+    (l) => completer(l, "ANIME", ANIME, choisis("animes"), titres.animes));
+  await etape("mangas", () => medias("MANGA", CIBLES.mangas, MANGA),
+    (l) => completer(l, "MANGA", MANGA, choisis("mangas"), { ...titres.animes, ...titres.mangas }));
   await etape("personnages", () => personnages(CIBLES.personnages));
   console.log("\nTerminé. Lancez maintenant : npm run data");
 } catch (e) {

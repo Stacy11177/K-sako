@@ -42,7 +42,8 @@ Si le dépôt change de nom, ou si le site passe sur son propre domaine, modifie
 
 ```
 data/titres-fr.json          titres français et alias (à modifier à la main)
-data/sources/*.json          fiches rédigées à la main
+data/sources/*.json          fiches rédigées à la main (complements.json complète les ajouts AniList)
+data/exclusions.json         titres d'AniList à garder hors du jeu
 data/anilist-cache/*.json    réponses d'AniList, créées par le script
 data/a-completer.json        ce qu'AniList ne sait pas dire (créé par le script)
 src/data/*.json              fichiers générés, à ne pas modifier
@@ -65,7 +66,7 @@ npm run data
 
 Le script vise 500 animés, 370 mangas et 800 personnages, avec une requête toutes les 2,2 secondes, et ne garde que les champs utiles au jeu.
 
-- **Animés** : les données factuelles d'AniList complètent les fiches, ajoutent les jaquettes et de nouveaux titres. Les animés ajoutés ainsi n'ont pas d'emojis : ils n'apparaissent pas dans le mode Emoji tant que 4 emojis ne sont pas rédigés.
+- **Animés** : les données factuelles d'AniList complètent les fiches, ajoutent les jaquettes et de nouveaux titres. Sans 4 emojis rédigés dans `data/sources/complements.json`, un animé ajouté ainsi reste absent du mode Emoji.
 - **Personnages et mangas** : AniList ne fournit ni couleur de cheveux, ni affiliation, ni magazine. Les entrées concernées sont listées dans `data/a-completer.json` ; elles entrent dans le jeu une fois recopiées et complétées dans `data/sources/`.
 - **`"aVerifier"`** dans `data/sources/mangas.json` : série terminée dont le nombre de tomes n'est pas confirmé. Elle reste hors du jeu tant que `tomes` est vide.
 
@@ -73,7 +74,7 @@ Le script vise 500 animés, 370 mangas et 800 personnages, avec une requête tou
 
 `npm run data:calendar` garantit 365 jours d'avance. Les jours passés, le jour même et le lendemain ne changent jamais. À relancer au moins une fois par an ; sinon le calendrier repart du début.
 
-Une réponse ne revient qu'une fois toute la base du mode épuisée. Pour 365 jours sans répétition, un mode doit donc avoir au moins 365 entrées : la commande affiche où en est chacun.
+Une réponse ne revient qu'une fois toute la base du mode épuisée. Pour 365 jours sans répétition, un mode doit donc avoir au moins 365 entrées : la commande affiche où en est chacun. Aujourd'hui, seul le mode Citation est en dessous (109 citations).
 
 ## Réglages
 

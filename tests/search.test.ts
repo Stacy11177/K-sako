@@ -19,6 +19,10 @@ describe("recherche tolérante", () => {
   it.each(["L'Attaque des Titans", "shingeki", "attack on titan", "snk", "進撃"])("trouve SNK via « %s »", (q) =>
     expect(ids(q)[0]).toBe("snk"));
   it("ignore les espaces et place le titre exact en tête", () => expect(ids("dragonball")).toEqual(["db", "dbz"]));
+  it("accepte toutes les écritures des voyelles longues", () => {
+    expect(ids("shingeki no kyoujin")[0]).toBe("snk");
+    expect(ids("Shingeki no Kyōjin")[0]).toBe("snk");
+  });
   it("tolère une faute de frappe", () => {
     expect(ids("dargon ball")).toContain("db");
     expect(ids("shingheki")).toContain("snk");

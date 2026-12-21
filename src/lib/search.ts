@@ -16,8 +16,12 @@ export function normaliser(texte: string): string {
     .trim();
 }
 
-/** Sans espaces non plus : « dragonball » trouve « Dragon Ball ». */
-export const compacter = (texte: string) => normaliser(texte).replaceAll(" ", "");
+/**
+ * Sans espaces non plus : « dragonball » trouve « Dragon Ball ». Les voyelles
+ * longues sont réduites, car ō s'écrit aussi « ou » ou « oo » (Kyōjin, Kyoujin).
+ */
+export const compacter = (texte: string) =>
+  normaliser(texte).replaceAll(" ", "").replace(/o[ou]+/g, "o").replace(/uu+/g, "u");
 
 export type Index<T extends Cherchable> = { item: T; formes: { mots: string; compact: string }[] }[];
 
@@ -65,10 +69,11 @@ export function chercher<T extends Cherchable>(
   if (!compact) return [];
   return index
     .filter(({ item }) => !exclus.has(item.id))
+    // À qualité égale, le titre français passe avant les alias (+ 0,5).
     .map(({ item, formes }, rang) => ({
       item,
       rang,
-      score: Math.min(...formes.map((f) => score(mots, compact, f))),
+      score: Math.min(...formes.map((f, i) => score(mots, compact, f) + (i ? 0.5 : 0))),
     }))
     .filter((r) => r.score < Infinity)
     .sort((a, b) => a.score - b.score || a.rang - b.rang)
