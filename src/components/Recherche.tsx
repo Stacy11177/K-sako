@@ -4,26 +4,30 @@ import { type Cherchable, chercher, indexer } from "@/lib/search";
 
 type Props<T extends Cherchable> = {
   items: T[];
+  /** Montrées quand le champ est vide. */
+  propositions?: T[];
   exclus: ReadonlySet<string>;
   libelle: string;
   exemple: string;
   onChoisir: (item: T) => void;
 };
 
-export function Recherche<T extends Cherchable>({ items, exclus, libelle, exemple, onChoisir }: Props<T>) {
+export function Recherche<T extends Cherchable>({ items, propositions, exclus, libelle, exemple, onChoisir }: Props<T>) {
   const id = useId();
   const champ = useRef<HTMLInputElement>(null);
   const bloc = useRef<HTMLDivElement>(null);
   const [texte, setTexte] = useState("");
-  const [actif, setActif] = useState(0);
+  // Champ vide : aucune ligne choisie d'office, pour ne rien valider par erreur.
+  const auRepos = propositions ? -1 : 0;
+  const [actif, setActif] = useState(auRepos);
   const [ouvert, setOuvert] = useState(false);
   const index = useMemo(() => indexer(items), [items]);
-  const resultats = useMemo(() => chercher(index, texte, exclus), [index, texte, exclus]);
-  const visible = ouvert && texte.trim() !== "";
+  const resultats = useMemo(() => (texte.trim() || !propositions ? chercher(index, texte, exclus) : propositions.filter((x) => !exclus.has(x.id))), [index, texte, exclus, propositions]);
+  const visible = ouvert && (texte.trim() !== "" || !!propositions);
 
   const choisir = (item: T) => {
     setTexte("");
-    setActif(0);
+    setActif(auRepos);
     setOuvert(false);
     onChoisir(item);
     // Au doigt, on referme le clavier pour laisser voir les cases se retourner.
@@ -48,7 +52,7 @@ export function Recherche<T extends Cherchable>({ items, exclus, libelle, exempl
       setActif((actif + pas + resultats.length) % resultats.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      choisir(resultats[actif]);
+      if (resultats[actif]) choisir(resultats[actif]);
     }
   };
 
@@ -74,8 +78,9 @@ export function Recherche<T extends Cherchable>({ items, exclus, libelle, exempl
         enterKeyHint="go"
         value={texte}
         placeholder={exemple}
-        onChange={(e) => { setTexte(e.target.value); setActif(0); setOuvert(true); }}
+        onChange={(e) => { setTexte(e.target.value); setActif(e.target.value.trim() ? 0 : auRepos); setOuvert(true); }}
         onFocus={ouvrir}
+        onClick={() => setOuvert(true)}
         onBlur={() => setOuvert(false)}
         onKeyDown={clavier}
         className="h-15 min-w-0 flex-1 bg-transparent px-2 text-lg outline-none! placeholder:text-base placeholder:text-doux"
@@ -83,7 +88,7 @@ export function Recherche<T extends Cherchable>({ items, exclus, libelle, exempl
       <button
         type="button"
         aria-label="Valider la première suggestion"
-        disabled={!visible || resultats.length === 0}
+        disabled={!visible || !resultats[actif]}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => resultats[actif] && choisir(resultats[actif])}
         className="pastille size-11 shrink-0 cursor-pointer disabled:cursor-default"

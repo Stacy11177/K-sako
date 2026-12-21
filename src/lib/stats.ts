@@ -1,5 +1,5 @@
-import { ecrireLocal, lireLocal } from "./storage.ts";
-import type { ModeId } from "./types.ts";
+import { ecrireLocal, lireLocal, prefixeNiveau } from "./storage.ts";
+import type { ModeId, Niveau } from "./types.ts";
 
 export type Stats = {
   jouees: number;
@@ -37,15 +37,15 @@ export function ajouterResultat(s: Stats, numero: number, gagne: boolean, essais
 /** Une série tient tant que le puzzle d'hier a été gagné ; sinon elle retombe à 0. */
 export const serieActuelle = (s: Stats, aujourdhui: number) => (s.dernierGagne >= aujourdhui - 1 ? s.serie : 0);
 
-export function lireStats(mode: ModeId): Stats {
-  const s = lireLocal<Partial<Stats> | null>(`stats:${mode}`, null);
+export function lireStats(mode: ModeId, niveau: Niveau): Stats {
+  const s = lireLocal<Partial<Stats> | null>(`stats:${prefixeNiveau(niveau)}${mode}`, null);
   if (!s || typeof s !== "object") return STATS_VIDES;
   const repartition = STATS_VIDES.repartition.map((_, i) => Number(s.repartition?.[i]) || 0);
   return { ...STATS_VIDES, ...s, repartition };
 }
 
-export function enregistrerResultat(mode: ModeId, numero: number, gagne: boolean, essais: number): Stats {
-  const stats = ajouterResultat(lireStats(mode), numero, gagne, essais);
-  ecrireLocal(`stats:${mode}`, stats);
+export function enregistrerResultat(mode: ModeId, numero: number, gagne: boolean, essais: number, niveau: Niveau): Stats {
+  const stats = ajouterResultat(lireStats(mode, niveau), numero, gagne, essais);
+  ecrireLocal(`stats:${prefixeNiveau(niveau)}${mode}`, stats);
   return stats;
 }

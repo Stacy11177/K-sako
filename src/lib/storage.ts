@@ -1,4 +1,4 @@
-import type { ModeId } from "./types.ts";
+import type { ModeId, Niveau } from "./types.ts";
 
 const PREFIXE = "kezako:v1:";
 
@@ -29,19 +29,21 @@ export function effacerTout(): void {
 
 export type EtatPartie = { essais: string[]; fin: "gagne" | "perdu" | null };
 export const PARTIE_VIDE: EtatPartie = { essais: [], fin: null };
-export const clePartie = (mode: ModeId, numero: number) => `partie:${mode}:${numero}`;
+/** Le niveau moyen garde les clés d'avant les niveaux : rien n'est perdu. */
+export const prefixeNiveau = (niveau: Niveau) => (niveau === "moyen" ? "" : `${niveau}:`);
+export const clePartie = (mode: ModeId, numero: number, niveau: Niveau) => `partie:${prefixeNiveau(niveau)}${mode}:${numero}`;
 
-export function lirePartie(mode: ModeId, numero: number): EtatPartie {
-  const p = lireLocal<Partial<EtatPartie> | null>(clePartie(mode, numero), null);
+export function lirePartie(mode: ModeId, numero: number, niveau: Niveau): EtatPartie {
+  const p = lireLocal<Partial<EtatPartie> | null>(clePartie(mode, numero, niveau), null);
   if (!p || !Array.isArray(p.essais)) return PARTIE_VIDE;
   return { essais: p.essais.filter((x) => typeof x === "string"), fin: p.fin === "gagne" || p.fin === "perdu" ? p.fin : null };
 }
 
 /** Les cinq parties d'un même jour. */
-export const lireJournee = (numero: number): Record<ModeId, EtatPartie> => ({
-  classique: lirePartie("classique", numero),
-  personnage: lirePartie("personnage", numero),
-  emoji: lirePartie("emoji", numero),
-  citation: lirePartie("citation", numero),
-  manga: lirePartie("manga", numero),
+export const lireJournee = (numero: number, niveau: Niveau): Record<ModeId, EtatPartie> => ({
+  classique: lirePartie("classique", numero, niveau),
+  personnage: lirePartie("personnage", numero, niveau),
+  emoji: lirePartie("emoji", numero, niveau),
+  citation: lirePartie("citation", numero, niveau),
+  manga: lirePartie("manga", numero, niveau),
 });

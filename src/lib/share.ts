@@ -5,6 +5,7 @@ const MAX_LIGNES = 10;
 
 type Resultat = {
   nomMode: string;
+  nomNiveau: string;
   /** Numéro du jour ; absent en mode illimité. */
   numero?: number;
   gagne: boolean;
@@ -17,7 +18,7 @@ type Resultat = {
 
 /** Texte à copier : aucun titre, donc aucun risque de divulgâcher la réponse. */
 export function texteResultat(r: Resultat): string {
-  const titre = `Kézako ${r.nomMode}${r.numero ? ` n° ${r.numero}` : " (illimité)"}`;
+  const titre = `Kézako ${r.nomMode}${r.numero ? ` n° ${r.numero}` : " (illimité)"} · ${r.nomNiveau}`;
   const score = r.maxEssais
     ? `${r.gagne ? r.essais : "X"}/${r.maxEssais}`
     : r.gagne ? `${r.essais} essai${r.essais > 1 ? "s" : ""}` : "abandon";

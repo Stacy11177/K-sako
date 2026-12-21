@@ -1,6 +1,7 @@
 import { MODES } from "./modes.ts";
 import type { EtatPartie } from "./storage.ts";
-import type { ModeId } from "./types.ts";
+import { nomNiveau, reglage } from "./niveaux.ts";
+import type { ModeId, Niveau } from "./types.ts";
 
 export type Journee = Record<ModeId, EtatPartie>;
 
@@ -14,15 +15,16 @@ export function modeSuivant(j: Journee, mode: ModeId) {
 }
 
 /** Message unique pour les cinq modes : aucun titre, donc rien n'est divulgâché. */
-export function texteBilan(j: Journee, numero: number, url: string): string {
+export function texteBilan(j: Journee, numero: number, url: string, niveau: Niveau): string {
   const gagnes = MODES.filter((m) => j[m.id].fin === "gagne").length;
   const lignes = MODES.map((m) => {
     const { fin, essais } = j[m.id];
     const n = essais.length;
+    const { maxEssais } = reglage(m.id, niveau);
     const score = fin === "gagne"
-      ? (m.maxEssais ? `${n}/${m.maxEssais}` : `${n} essai${n > 1 ? "s" : ""}`)
-      : (m.maxEssais ? `X/${m.maxEssais}` : "abandon");
+      ? (maxEssais ? `${n}/${maxEssais}` : `${n} essai${n > 1 ? "s" : ""}`)
+      : (maxEssais ? `X/${maxEssais}` : "abandon");
     return `${fin === "gagne" ? "🟩" : "🟥"} ${m.nom} · ${score}`;
   });
-  return [`Kézako n° ${numero} · ${gagnes}/${MODES.length} trouvés`, ...lignes, url].join("\n");
+  return [`Kézako n° ${numero} · ${nomNiveau(niveau)} · ${gagnes}/${MODES.length} trouvés`, ...lignes, url].join("\n");
 }

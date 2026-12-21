@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Case, Statut } from "@/lib/compare";
-import { modeParId } from "@/lib/modes";
+import { reglage } from "@/lib/niveaux";
 import type { Cherchable } from "@/lib/search";
 import { enregistrerResultat } from "@/lib/stats";
 import { clePartie, ecrireLocal, type EtatPartie, lirePartie, PARTIE_VIDE } from "@/lib/storage";
-import type { ModeId } from "@/lib/types";
+import type { ModeId, Niveau } from "@/lib/types";
 import { Confettis } from "./Confettis";
 import { Deductions } from "./Deductions";
 import { EmplacementPub } from "./EmplacementPub";
@@ -16,8 +16,8 @@ import { Resultat } from "./Resultat";
 
 /** Où se joue la partie : seul le puzzle du jour compte dans les statistiques. */
 export type Contexte =
-  | { type: "quotidien" | "archive"; numero: number }
-  | { type: "illimite"; suivante: () => void };
+  | { type: "quotidien" | "archive"; numero: number; niveau: Niveau }
+  | { type: "illimite"; niveau: Niveau; suivante: () => void };
 
 export type Reponse = { titre: string; sousTitre: string; jaquette?: string };
 
@@ -33,6 +33,8 @@ type Props<T extends Cherchable> = {
   /** Contenu au-dessus du champ : emojis, citation, indices. */
   enTete?: (essais: number, fini: boolean) => React.ReactNode;
   reponse: Reponse;
+  /** Niveau facile : titres connus, montrés sans rien taper. */
+  propositions?: T[];
   /** Titre de la réponse d'un autre jour, pour afficher celle d'hier. */
   titreDuJour: (numero: number) => string;
 };
@@ -40,10 +42,11 @@ type Props<T extends Cherchable> = {
 const ESSAIS_AVANT_ABANDON = 8;
 
 export function Partie<T extends Cherchable>(props: Props<T>) {
-  const { mode, contexte, items, bonneReponse, libelle, exemple = "Titre ou abréviation…", comparer, enTete, reponse, titreDuJour } = props;
-  const { maxEssais } = modeParId(mode);
+  const { mode, contexte, items, bonneReponse, libelle, exemple = "Titre ou abréviation…", comparer, enTete, reponse, titreDuJour, propositions } = props;
+  const { niveau } = contexte;
+  const { maxEssais } = reglage(mode, niveau);
   const numero = contexte.type === "illimite" ? null : contexte.numero;
-  const [etat, setEtat] = useState<EtatPartie>(() => (numero === null ? PARTIE_VIDE : lirePartie(mode, numero)));
+  const [etat, setEtat] = useState<EtatPartie>(() => (numero === null ? PARTIE_VIDE : lirePartie(mode, numero, niveau)));
   // Dernier essai joué pendant cette visite : le seul à être animé.
   const [anime, setAnime] = useState<string | null>(null);
   const [resultatVisible, setResultatVisible] = useState(etat.fin !== null);
@@ -70,9 +73,9 @@ export function Partie<T extends Cherchable>(props: Props<T>) {
 
   const mettreAJour = (suivant: EtatPartie, delai: number) => {
     setEtat(suivant);
-    if (numero !== null) ecrireLocal(clePartie(mode, numero), suivant);
+    if (numero !== null) ecrireLocal(clePartie(mode, numero, niveau), suivant);
     if (!suivant.fin) return;
-    if (contexte.type === "quotidien") enregistrerResultat(mode, contexte.numero, suivant.fin === "gagne", suivant.essais.length);
+    if (contexte.type === "quotidien") enregistrerResultat(mode, contexte.numero, suivant.fin === "gagne", suivant.essais.length, niveau);
     minuterie.current = setTimeout(() => setResultatVisible(true), delai);
   };
 
@@ -102,10 +105,10 @@ export function Partie<T extends Cherchable>(props: Props<T>) {
 
       {!etat.fin && (
         <div>
-          <Recherche items={items} exclus={exclus} libelle={libelle} exemple={exemple} onChoisir={proposer} />
+          <Recherche propositions={propositions} items={items} exclus={exclus} libelle={libelle} exemple={exemple} onChoisir={proposer} />
           <div className="mt-2 flex min-h-11 items-center justify-between text-sm text-doux">
             <p>{maxEssais ? `Essai ${n + 1} sur ${maxEssais}` : n === 0 ? "Essais illimités" : `${n} essai${n > 1 ? "s" : ""}`}</p>
-            {!maxEssais && n >= ESSAIS_AVANT_ABANDON && (
+            {!maxEssais && n >= (niveau === "facile" ? 4 : ESSAIS_AVANT_ABANDON) && (
               <button type="button" className="cursor-pointer px-2 py-2 underline" onClick={() => mettreAJour({ ...etat, fin: "perdu" }, 0)}>
                 Donner ma langue au chat
               </button>
@@ -114,7 +117,7 @@ export function Partie<T extends Cherchable>(props: Props<T>) {
         </div>
       )}
 
-      {comparer && !etat.fin && <Deductions lignes={lignes.slice(0, reveles).flatMap((l) => (l.cases ? [l.cases] : []))} />}
+      {comparer && niveau !== "difficile" && !etat.fin && <Deductions lignes={lignes.slice(0, reveles).flatMap((l) => (l.cases ? [l.cases] : []))} />}
 
       <p aria-live="polite" className="sr-only">
         {anime && dernier && (dernier.item.id === bonneReponse ? "Bonne réponse !" : `${dernier.item.titre} : ce n'est pas la réponse.`)}
@@ -145,7 +148,7 @@ export function Partie<T extends Cherchable>(props: Props<T>) {
       )}
 
       {contexte.type === "quotidien" && contexte.numero > 1 && (
-        <ReponseHier mode={mode} numero={contexte.numero - 1} titre={titreDuJour(contexte.numero - 1)} />
+        <ReponseHier niveau={niveau} mode={mode} numero={contexte.numero - 1} titre={titreDuJour(contexte.numero - 1)} />
       )}
       <EmplacementPub id="sous-jeu" />
     </div>

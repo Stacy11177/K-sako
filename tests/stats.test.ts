@@ -28,14 +28,14 @@ describe("texte à partager", () => {
   const url = "https://exemple.fr";
   it("dessine une ligne par essai", () =>
     expect(
-      texteResultat({ nomMode: "Classique", numero: 21, gagne: true, essais: 2, grille: [["rouge", "jaune"], ["vert", "vert"]], url }),
-    ).toBe("Kézako Classique n° 21 · 2 essais\n🟥🟨\n🟩🟩\nhttps://exemple.fr"));
+      texteResultat({ nomMode: "Classique", nomNiveau: "Facile", numero: 21, gagne: true, essais: 2, grille: [["rouge", "jaune"], ["vert", "vert"]], url }),
+    ).toBe("Kézako Classique n° 21 · Facile · 2 essais\n🟥🟨\n🟩🟩\nhttps://exemple.fr"));
   it("tient sur une ligne pour les modes à case unique", () =>
     expect(
-      texteResultat({ nomMode: "Emoji", numero: 3, gagne: false, essais: 2, maxEssais: 6, grille: [["rouge"], ["rouge"]], url }),
-    ).toBe("Kézako Emoji n° 3 · X/6\n🟥🟥\nhttps://exemple.fr"));
+      texteResultat({ nomMode: "Emoji", nomNiveau: "Moyen", numero: 3, gagne: false, essais: 2, maxEssais: 6, grille: [["rouge"], ["rouge"]], url }),
+    ).toBe("Kézako Emoji n° 3 · Moyen · X/6\n🟥🟥\nhttps://exemple.fr"));
   it("raccourcit les longues parties", () => {
-    const t = texteResultat({ nomMode: "Manga", gagne: true, essais: 14, grille: Array.from({ length: 14 }, () => ["rouge", "vert"] as const).map((l) => [...l]), url });
+    const t = texteResultat({ nomMode: "Manga", nomNiveau: "Moyen", gagne: true, essais: 14, grille: Array.from({ length: 14 }, () => ["rouge", "vert"] as const).map((l) => [...l]), url });
     expect(t.split("\n")).toHaveLength(13);
     expect(t).toContain("… 4 essais avant");
   });
