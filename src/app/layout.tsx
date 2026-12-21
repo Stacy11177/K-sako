@@ -1,6 +1,7 @@
 import "@fontsource-variable/geist/wght.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import { Audience } from "@/components/Audience";
 import { BandeauConsentement } from "@/components/Consentement";
 import { Entete } from "@/components/Entete";
 import { PiedDePage } from "@/components/PiedDePage";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Entete />
         <main id="contenu" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-6 sm:pt-6">{children}</main>
         <PiedDePage />
+        <Audience />
         <BandeauConsentement />
       </body>
     </html>
