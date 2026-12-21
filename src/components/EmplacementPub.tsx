@@ -11,7 +11,7 @@ export function EmplacementPub({ id }: { id: "accueil" | "sous-jeu" | "pied" }) 
   const choix = useConsentement();
   if (!config.publicite || choix !== "accepte") return null;
   return (
-    <aside aria-label="Publicité" data-pub={id} className="my-8 grid min-h-24 place-items-center border border-dashed border-trait text-xs text-doux">
+    <aside aria-label="Publicité" data-pub={id} className="my-8 grid min-h-24 place-items-center rounded-3xl border border-dashed border-trait text-xs text-doux">
       Publicité
     </aside>
   );

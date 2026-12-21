@@ -11,11 +11,11 @@ export const dateLisible = (numero: number, options: Intl.DateTimeFormatOptions 
 
 export function Quotidien({ mode }: { mode: ModeId }) {
   const numero = useNumeroDuJour();
-  if (numero === null) return <p className="vignette trame p-6 text-doux">Chargement du puzzle…</p>;
+  if (numero === null) return <p className="vignette p-6 text-doux">Chargement du puzzle…</p>;
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-y-2 border-trait py-2">
-        <p><strong>N<sup>o</sup>&nbsp;{numero}</strong> · {dateLisible(numero)}</p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1">
+        <p className="text-sm text-doux"><strong className="text-encre">N<sup>o</sup>&nbsp;{numero}</strong> · {dateLisible(numero)}</p>
         <Decompte numero={numero} />
       </div>
       <Jeu mode={mode} contexte={{ type: "quotidien", numero }} />

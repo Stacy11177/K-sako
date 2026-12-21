@@ -6,7 +6,7 @@ import type { Contexte } from "./Partie";
 /** Un jeu reçoit la réponse à trouver ; `null` = tirage au hasard (mode illimité). */
 export type PropsJeu = { contexte: Contexte };
 
-const attente = () => <p className="vignette trame p-6 text-doux">Chargement du puzzle…</p>;
+const attente = () => <p className="vignette p-6 text-doux">Chargement du puzzle…</p>;
 
 // Chaque mode ne charge que ses propres données.
 const JEUX: Record<ModeId, React.ComponentType<PropsJeu>> = {

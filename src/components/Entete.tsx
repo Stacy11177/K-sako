@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { MODES } from "@/lib/modes";
 import { BoutonTheme } from "./BoutonTheme";
+import { Logo } from "./Logo";
 
 const LIENS = [
   ...MODES.map((m) => ({ href: `/${m.id}/`, nom: m.nom })),
@@ -23,16 +24,17 @@ export function Entete() {
   }, [chemin]);
 
   return (
-    <header className="sur-rouge lignes-vitesse border-b-4 border-black text-white">
-      <div className="mx-auto max-w-4xl px-4">
-        <div className="flex items-center justify-between pt-4 pb-3">
-          <Link href="/" className="font-titre text-4xl leading-none -skew-x-6 [text-shadow:3px_3px_0_#000] sm:text-5xl">
-            Kézako<span aria-hidden="true">?</span>
+    <header className="mx-auto w-full max-w-5xl px-4 pt-4 lg:pt-5">
+      <div className="lg:border lg:border-trait lg:bg-papier lg:flex lg:items-center lg:gap-4 lg:rounded-full lg:py-1.5 lg:pr-1.5 lg:pl-5">
+        <div className="flex items-center justify-between lg:contents">
+          <Link href="/" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            <Logo />
+            Kézako
           </Link>
-          <BoutonTheme />
+          <div className="lg:order-last"><BoutonTheme /></div>
         </div>
-        <nav aria-label="Modes de jeu">
-          <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none]">
+        <nav aria-label="Modes de jeu" className="min-w-0 lg:ml-auto">
+          <ul className="relative -mx-4 flex gap-1 overflow-x-auto px-4 py-3 [scrollbar-width:none] lg:mx-0 lg:p-0">
             {LIENS.map((l) => {
               const ici = chemin === l.href || `${chemin}/` === l.href;
               return (
@@ -41,8 +43,8 @@ export function Entete() {
                     ref={ici ? actif : undefined}
                     href={l.href}
                     aria-current={ici ? "page" : undefined}
-                    className={`block px-3 py-2.5 font-bold whitespace-nowrap -outline-offset-4! ${
-                      ici ? "bg-black" : "bg-kezako/70 hover:bg-black/40"
+                    className={`flex min-h-11 items-center rounded-full border px-3.5 text-[0.9375rem] font-medium whitespace-nowrap ${
+                      ici ? "border-trait bg-creux text-encre" : "border-transparent text-doux hover:text-encre"
                     }`}
                   >
                     {l.nom}

@@ -11,8 +11,8 @@ export const metadata = metadonnees(
 export default function Page() {
   return (
     <>
-      <h1 className="font-titre text-3xl leading-tight sm:text-5xl">Devine l'anime du jour</h1>
-      <p className="mt-2 max-w-prose text-lg text-doux">
+      <h1 className="font-titre degrade mx-auto pt-6 text-center text-5xl leading-none sm:pt-14 sm:text-8xl">Devine l'anime du jour</h1>
+      <p className="mx-auto mt-3 max-w-prose text-center text-lg text-doux">
         Cinq énigmes, renouvelées chaque nuit à minuit. Gratuit, sans compte, en français.
       </p>
       <Accueil />

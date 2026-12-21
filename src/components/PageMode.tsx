@@ -1,26 +1,28 @@
 import { modeParId } from "@/lib/modes";
 import type { ModeId } from "@/lib/types";
+import { Icone } from "./Icone";
 import { Quotidien } from "./Quotidien";
 
 export function PageMode({ mode }: { mode: ModeId }) {
   const { nom, accroche, regles } = modeParId(mode);
   return (
-    <>
-      <h1 className="font-titre text-3xl sm:text-4xl">{nom}</h1>
-      <p className="mt-1 text-lg text-doux">{accroche}</p>
-      <Regles regles={regles} />
+    <div data-mode={mode} className="mx-auto max-w-4xl">
+      <header className="vignette lueur mb-4 p-5 sm:p-7">
+        <div className="flex items-center gap-4">
+          <Icone mode={mode} className="size-13 sm:size-16" />
+          <div>
+            <h1 className="font-titre text-3xl leading-tight sm:text-5xl">{nom}</h1>
+            <p className="text-doux sm:text-lg">{accroche}</p>
+          </div>
+        </div>
+        <details className="mt-4">
+          <summary className="bouton w-fit list-none text-sm [&::-webkit-details-marker]:hidden">Comment jouer</summary>
+          <ul className="mt-3 list-disc space-y-2 pl-5">
+            {regles.map((r) => <li key={r}>{r}</li>)}
+          </ul>
+        </details>
+      </header>
       <Quotidien mode={mode} />
-    </>
-  );
-}
-
-export function Regles({ regles }: { regles: string[] }) {
-  return (
-    <details className="my-4">
-      <summary className="w-fit cursor-pointer py-2 font-bold underline underline-offset-4">Comment jouer</summary>
-      <ul className="vignette mt-1 list-[square] space-y-2 py-3 pr-4 pl-8">
-        {regles.map((r) => <li key={r}>{r}</li>)}
-      </ul>
-    </details>
+    </div>
   );
 }

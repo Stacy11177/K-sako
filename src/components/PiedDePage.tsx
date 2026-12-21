@@ -10,10 +10,10 @@ const LIENS = [
 
 export function PiedDePage() {
   return (
-    <footer className="mt-10 border-t-2 border-trait bg-papier">
-      <div className="mx-auto max-w-4xl px-4 py-6 text-sm">
+    <footer className="mt-12 border-t border-trait">
+      <div className="mx-auto max-w-5xl px-4 py-6 text-sm">
         <EmplacementPub id="pied" />
-        <ul className="-mx-2 flex flex-wrap font-bold">
+        <ul className="-mx-2 flex flex-wrap font-semibold">
           {LIENS.map(([href, nom]) => (
             <li key={href}><Link href={href} className="block px-2 py-2 hover:underline">{nom}</Link></li>
           ))}

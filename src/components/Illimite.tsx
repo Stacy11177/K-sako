@@ -11,7 +11,7 @@ export function Illimite() {
     <>
       <ChoixMode mode={mode} onChoisir={(m) => { setMode(m); setPartie(partie + 1); }} />
       {/* La clé change à chaque partie : nouveau tirage, grille vide. */}
-      <Jeu key={partie} mode={mode} contexte={{ type: "illimite", suivante: () => setPartie(partie + 1) }} />
+      <div data-mode={mode}><Jeu key={partie} mode={mode} contexte={{ type: "illimite", suivante: () => setPartie(partie + 1) }} /></div>
     </>
   );
 }

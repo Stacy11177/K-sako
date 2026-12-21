@@ -21,7 +21,7 @@ export function ResumeStats({ mode, aujourdhui }: { mode: ModeId; aujourdhui: nu
         {chiffres.map(([nom, valeur]) => (
           <div key={nom} className="flex flex-col-reverse">
             <dt className="text-xs text-doux sm:text-sm">{nom}</dt>
-            <dd className="font-titre text-xl sm:text-2xl">{valeur}</dd>
+            <dd className="font-titre text-2xl whitespace-nowrap sm:text-4xl">{valeur}</dd>
           </div>
         ))}
       </dl>
@@ -32,7 +32,7 @@ export function ResumeStats({ mode, aujourdhui }: { mode: ModeId; aujourdhui: nu
               <span className="w-6 text-right tabular-nums">{!maxEssais && i === TRANCHES - 1 ? `${i + 1}+` : i + 1}</span>
               <span className="flex-1">
                 <span
-                  className={`block min-w-6 px-1.5 text-right font-bold tabular-nums ${n ? "bg-vert text-white" : "bg-trait/15"}`}
+                  className={`block min-w-6 rounded-md px-1.5 text-right font-bold tabular-nums ${n ? "case-vert" : "bg-creux"}`}
                   style={{ width: `${(n / max) * 100}%` }}
                 >
                   {n}

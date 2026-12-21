@@ -20,8 +20,8 @@ export default function JeuCitation({ contexte }: PropsJeu) {
       libelle="De quel anime vient cette réplique ?"
       enTete={(essais, fini) => (
         <>
-          <figure className="vignette relative px-5 py-7 text-center sm:px-10 sm:py-10">
-            <blockquote className="font-titre text-xl leading-snug text-balance sm:text-3xl">«&nbsp;{c.texte}&nbsp;»</blockquote>
+          <figure className="vignette lueur px-5 py-9 text-center sm:px-10 sm:py-14">
+            <blockquote className="font-titre text-2xl leading-tight text-balance sm:text-4xl">«&nbsp;{c.texte}&nbsp;»</blockquote>
             {/* La source est toujours citée, dès qu'elle ne donne plus la réponse. */}
             {fini && <figcaption className="mt-4 text-doux">{c.personnage}, <cite className="font-bold">{r.titre}</cite></figcaption>}
           </figure>

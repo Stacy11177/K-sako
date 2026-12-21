@@ -19,7 +19,7 @@ export default function JeuEmoji({ contexte }: PropsJeu) {
         return (
           <ul className="grid grid-cols-4 gap-2 sm:gap-3" aria-label="Emojis">
             {r.emojis.map((e, i) => (
-              <li key={i} className={`vignette grid aspect-square place-items-center text-4xl sm:text-6xl ${i < visibles ? "surgir" : "trame"}`}>
+              <li key={i} className={`grid aspect-square rounded-[1.25rem] sm:aspect-[4/3] place-items-center text-4xl sm:text-6xl ${i < visibles ? "vignette surgir" : "border border-dashed border-trait"}`}>
                 {i < visibles ? e : <span className="font-titre text-2xl text-doux" aria-label="Emoji caché">?</span>}
               </li>
             ))}

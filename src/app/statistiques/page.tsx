@@ -10,7 +10,7 @@ export const metadata = metadonnees(
 export default function Page() {
   return (
     <>
-      <h1 className="font-titre text-3xl sm:text-4xl">Statistiques</h1>
+      <h1 className="font-titre degrade w-fit pt-2 text-4xl sm:text-6xl">Statistiques</h1>
       <p className="mt-1 text-lg text-doux">Enregistrées uniquement sur cet appareil.</p>
       <Statistiques />
     </>

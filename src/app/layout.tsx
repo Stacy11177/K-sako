@@ -1,7 +1,4 @@
-import "@fontsource/dela-gothic-one/latin-400.css";
-import "@fontsource/dela-gothic-one/latin-ext-400.css";
-import "@fontsource/zen-kaku-gothic-new/latin-400.css";
-import "@fontsource/zen-kaku-gothic-new/latin-700.css";
+import "@fontsource-variable/geist/wght.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { BandeauConsentement } from "@/components/Consentement";
@@ -15,11 +12,15 @@ export const metadata: Metadata = {
   applicationName: config.nom,
 };
 
-export const viewport: Viewport = { themeColor: "#e60020", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = {
+  themeColor: "#07070d",
+  width: "device-width",
+  initialScale: 1,
+};
 
-// Appliqué avant l'affichage pour éviter un flash clair en mode sombre.
+// Sombre par défaut, sauf choix contraire. Appliqué avant l'affichage pour éviter un flash clair.
 const themeInitial = `try{var t=JSON.parse(localStorage.getItem("kezako:v1:theme"))}catch(e){}
-if(t==="sombre"||(t!=="clair"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")`;
+if(t!=="clair")document.documentElement.classList.add("dark")`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Aller au contenu
         </a>
         <Entete />
-        <main id="contenu" className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:py-8">{children}</main>
+        <main id="contenu" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-6 sm:pt-6">{children}</main>
         <PiedDePage />
         <BandeauConsentement />
       </body>

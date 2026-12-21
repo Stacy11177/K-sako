@@ -23,7 +23,7 @@ export function BandeauConsentement() {
     window.dispatchEvent(new Event(EVENEMENT));
   };
   return (
-    <section aria-label="Cookies" className="sticky bottom-0 border-t-4 border-kezako bg-papier p-4">
+    <section aria-label="Cookies" className="sticky bottom-3 mx-3 rounded-3xl border border-trait bg-(--opaque) p-4 shadow-xl">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3">
         <p className="min-w-60 flex-1 text-sm">
           Kézako voudrait utiliser des cookies pour afficher des publicités. Le jeu fonctionne aussi si vous refusez.

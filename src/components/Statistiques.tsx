@@ -10,7 +10,7 @@ import { useNumeroDuJour } from "./useJour";
 export function Statistiques() {
   const numero = useNumeroDuJour();
   const [version, setVersion] = useState(0);
-  if (numero === null) return <p className="vignette trame mt-5 p-6 text-doux">Chargement des statistiques…</p>;
+  if (numero === null) return <p className="vignette mt-5 p-6 text-doux">Chargement des statistiques…</p>;
   const effacer = () => {
     if (!confirm("Effacer toutes tes statistiques, séries et parties enregistrées sur cet appareil ?")) return;
     effacerTout();
@@ -20,8 +20,8 @@ export function Statistiques() {
     <div key={version}>
       <ul className="my-5 grid gap-3 sm:grid-cols-2">
         {MODES.map((m) => (
-          <li key={m.id} className="vignette p-4">
-            <h2 className="mb-3 font-titre text-xl">{m.nom}</h2>
+          <li key={m.id} className="vignette p-5">
+            <h2 className="mb-3 font-titre text-2xl">{m.nom}</h2>
             {lireStats(m.id).jouees ? <ResumeStats mode={m.id} aujourdhui={numero} /> : (
               <p className="text-doux">Pas encore de partie. <Link href={`/${m.id}/`} className="font-bold text-lien underline">Jouer celle du jour</Link></p>
             )}

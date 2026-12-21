@@ -35,7 +35,7 @@ type Props<T extends Cherchable> = {
 const ESSAIS_AVANT_ABANDON = 8;
 
 export function Partie<T extends Cherchable>(props: Props<T>) {
-  const { mode, contexte, items, bonneReponse, libelle, exemple = "Titre français, japonais, abréviation…", comparer, enTete, reponse } = props;
+  const { mode, contexte, items, bonneReponse, libelle, exemple = "Titre ou abréviation…", comparer, enTete, reponse } = props;
   const { maxEssais } = modeParId(mode);
   const numero = contexte.type === "illimite" ? null : contexte.numero;
   const [etat, setEtat] = useState<EtatPartie>(() => (numero === null ? PARTIE_VIDE : lirePartie(mode, numero)));
@@ -116,7 +116,7 @@ export function Partie<T extends Cherchable>(props: Props<T>) {
             ) : (
               <li
                 key={item.id}
-                className={`flex items-center gap-3 px-4 py-3 font-bold text-white ${item.id === bonneReponse ? "bg-vert" : "bg-rouge"} ${anime === item.id ? "case-retournee" : ""}`}
+                className={`flex items-center gap-3 rounded-2xl px-5 py-3.5 font-medium ${item.id === bonneReponse ? "case-vert" : "case-rouge"} ${anime === item.id ? "case-retournee" : ""}`}
               >
                 <span aria-hidden="true">{item.id === bonneReponse ? "✓" : "✕"}</span>
                 {item.titre}

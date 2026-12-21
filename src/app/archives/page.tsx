@@ -11,9 +11,9 @@ export const metadata = metadonnees(
 export default function Page() {
   return (
     <>
-      <h1 className="font-titre text-3xl sm:text-4xl">Archives</h1>
+      <h1 className="font-titre degrade w-fit pt-2 text-4xl sm:text-6xl">Archives</h1>
       <p className="mt-1 text-lg text-doux">Rejoue les jours passés. Ils ne changent ni ta série ni tes statistiques.</p>
-      <Suspense fallback={<p className="vignette trame mt-5 p-6 text-doux">Chargement des archives…</p>}>
+      <Suspense fallback={<p className="vignette mt-5 p-6 text-doux">Chargement des archives…</p>}>
         <Archives />
       </Suspense>
     </>
