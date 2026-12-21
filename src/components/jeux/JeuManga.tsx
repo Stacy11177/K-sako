@@ -5,7 +5,7 @@ import type { Manga } from "@/lib/types";
 import { Indices } from "../Indices";
 import type { PropsJeu } from "../Jeu";
 import { Partie } from "../Partie";
-import { useReponse } from "./commun";
+import { reponseDe, useReponse } from "./commun";
 
 const mangas: Manga[] = mangasJson;
 const cherchables = mangas.map((m) => ({ ...m, detail: [m.alias[0], m.auteurs.join(", ")].filter(Boolean).join(" · ") }));
@@ -22,6 +22,7 @@ export default function JeuManga({ contexte }: PropsJeu) {
       comparer={(p) => comparerMangas(p, r)}
       enTete={(essais, fini) => !fini && <Indices essais={essais} indices={[{ nom: "Première lettre", apres: 6, contenu: r.titre[0].toUpperCase() }]} />}
       reponse={{ titre: r.titre, sousTitre: `${r.auteurs.join(", ")} · ${r.annee}`, jaquette: r.jaquette }}
+      titreDuJour={(n) => reponseDe("manga", n, mangas).titre}
     />
   );
 }

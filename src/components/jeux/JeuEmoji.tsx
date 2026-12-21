@@ -1,7 +1,7 @@
 "use client";
 import type { PropsJeu } from "../Jeu";
 import { Partie } from "../Partie";
-import { animes, animesCherchables, reponseAnime, useReponse } from "./commun";
+import { animes, animesCherchables, reponseAnime, reponseDe, useReponse } from "./commun";
 
 const avecEmojis = animes.filter((a) => a.emojis.length === 4);
 
@@ -27,6 +27,7 @@ export default function JeuEmoji({ contexte }: PropsJeu) {
         );
       }}
       reponse={reponseAnime(r)}
+      titreDuJour={(n) => reponseDe("emoji", n, avecEmojis).titre}
     />
   );
 }

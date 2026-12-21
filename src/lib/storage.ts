@@ -36,3 +36,12 @@ export function lirePartie(mode: ModeId, numero: number): EtatPartie {
   if (!p || !Array.isArray(p.essais)) return PARTIE_VIDE;
   return { essais: p.essais.filter((x) => typeof x === "string"), fin: p.fin === "gagne" || p.fin === "perdu" ? p.fin : null };
 }
+
+/** Les cinq parties d'un même jour. */
+export const lireJournee = (numero: number): Record<ModeId, EtatPartie> => ({
+  classique: lirePartie("classique", numero),
+  personnage: lirePartie("personnage", numero),
+  emoji: lirePartie("emoji", numero),
+  citation: lirePartie("citation", numero),
+  manga: lirePartie("manga", numero),
+});

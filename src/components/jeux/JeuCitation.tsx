@@ -4,7 +4,7 @@ import type { Citation } from "@/lib/types";
 import { Indices } from "../Indices";
 import type { PropsJeu } from "../Jeu";
 import { Partie } from "../Partie";
-import { animeParId, animesCherchables, reponseAnime, useReponse } from "./commun";
+import { animeParId, animesCherchables, reponseAnime, reponseDe, useReponse } from "./commun";
 
 const citations: Citation[] = citationsJson;
 
@@ -37,6 +37,7 @@ export default function JeuCitation({ contexte }: PropsJeu) {
         </>
       )}
       reponse={reponseAnime(r)}
+      titreDuJour={(n) => animeParId(reponseDe("citation", n, citations).anime).titre}
     />
   );
 }

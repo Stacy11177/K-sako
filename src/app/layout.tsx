@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(config.origine),
   title: config.nom,
   applicationName: config.nom,
+  appleWebApp: { capable: true, title: config.nom, statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {

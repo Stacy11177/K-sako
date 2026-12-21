@@ -6,9 +6,12 @@ import type { Cherchable } from "@/lib/search";
 import { enregistrerResultat } from "@/lib/stats";
 import { clePartie, ecrireLocal, type EtatPartie, lirePartie, PARTIE_VIDE } from "@/lib/storage";
 import type { ModeId } from "@/lib/types";
+import { Confettis } from "./Confettis";
+import { Deductions } from "./Deductions";
 import { EmplacementPub } from "./EmplacementPub";
 import { DECALAGE, LigneCases } from "./LigneCases";
 import { Recherche } from "./Recherche";
+import { ReponseHier } from "./ReponseHier";
 import { Resultat } from "./Resultat";
 
 /** Où se joue la partie : seul le puzzle du jour compte dans les statistiques. */
@@ -30,18 +33,22 @@ type Props<T extends Cherchable> = {
   /** Contenu au-dessus du champ : emojis, citation, indices. */
   enTete?: (essais: number, fini: boolean) => React.ReactNode;
   reponse: Reponse;
+  /** Titre de la réponse d'un autre jour, pour afficher celle d'hier. */
+  titreDuJour: (numero: number) => string;
 };
 
 const ESSAIS_AVANT_ABANDON = 8;
 
 export function Partie<T extends Cherchable>(props: Props<T>) {
-  const { mode, contexte, items, bonneReponse, libelle, exemple = "Titre ou abréviation…", comparer, enTete, reponse } = props;
+  const { mode, contexte, items, bonneReponse, libelle, exemple = "Titre ou abréviation…", comparer, enTete, reponse, titreDuJour } = props;
   const { maxEssais } = modeParId(mode);
   const numero = contexte.type === "illimite" ? null : contexte.numero;
   const [etat, setEtat] = useState<EtatPartie>(() => (numero === null ? PARTIE_VIDE : lirePartie(mode, numero)));
   // Dernier essai joué pendant cette visite : le seul à être animé.
   const [anime, setAnime] = useState<string | null>(null);
   const [resultatVisible, setResultatVisible] = useState(etat.fin !== null);
+  // Nombre d'essais dont les cases sont retournées : le résumé ne doit pas les devancer.
+  const [reveles, setReveles] = useState(etat.essais.length);
   const parId = useMemo(() => new Map(items.map((x) => [x.id, x])), [items]);
   const exclus = useMemo(() => new Set(etat.essais), [etat.essais]);
   const lignes = useMemo(
@@ -55,7 +62,11 @@ export function Partie<T extends Cherchable>(props: Props<T>) {
   );
 
   const minuterie = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(minuterie.current), []);
+  const minuterieReveles = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => {
+    clearTimeout(minuterie.current);
+    clearTimeout(minuterieReveles.current);
+  }, []);
 
   const mettreAJour = (suivant: EtatPartie, delai: number) => {
     setEtat(suivant);
@@ -70,9 +81,12 @@ export function Partie<T extends Cherchable>(props: Props<T>) {
     const essais = [...etat.essais, item.id];
     const gagne = item.id === bonneReponse;
     setAnime(item.id);
+    const delai = comparer ? 7 * DECALAGE + 500 : 300;
+    clearTimeout(minuterieReveles.current);
+    minuterieReveles.current = setTimeout(() => setReveles(essais.length), delai);
     mettreAJour(
       { essais, fin: gagne ? "gagne" : maxEssais && essais.length >= maxEssais ? "perdu" : null },
-      comparer ? 7 * DECALAGE + 500 : 300,
+      delai,
     );
   };
 
@@ -100,10 +114,14 @@ export function Partie<T extends Cherchable>(props: Props<T>) {
         </div>
       )}
 
+      {comparer && !etat.fin && <Deductions lignes={lignes.slice(0, reveles).flatMap((l) => (l.cases ? [l.cases] : []))} />}
+
       <p aria-live="polite" className="sr-only">
         {anime && dernier && (dernier.item.id === bonneReponse ? "Bonne réponse !" : `${dernier.item.titre} : ce n'est pas la réponse.`)}
       </p>
 
+      {/* Seulement pour une victoire obtenue à l'instant, pas au rechargement. */}
+      {resultatVisible && etat.fin === "gagne" && anime && <Confettis />}
       {resultatVisible && etat.fin && (
         <Resultat mode={mode} contexte={contexte} gagne={etat.fin === "gagne"} essais={n} grille={grille} reponse={reponse} />
       )}
@@ -126,6 +144,9 @@ export function Partie<T extends Cherchable>(props: Props<T>) {
         </ol>
       )}
 
+      {contexte.type === "quotidien" && contexte.numero > 1 && (
+        <ReponseHier mode={mode} numero={contexte.numero - 1} titre={titreDuJour(contexte.numero - 1)} />
+      )}
       <EmplacementPub id="sous-jeu" />
     </div>
   );

@@ -11,8 +11,8 @@ export type Case = {
   fleche?: Fleche;
 };
 
-const ECART_ANNEES = 3;
-const TOLERANCE_QUANTITE = 0.2;
+export const ECART_ANNEES = 3;
+export const TOLERANCE_QUANTITE = 0.2;
 
 export function comparerExact(propose: string, reponse: string): Statut {
   return propose === reponse ? "vert" : "rouge";
