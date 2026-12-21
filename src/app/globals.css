@@ -187,7 +187,18 @@ a.lueur:hover::before { opacity: 1; }
 @keyframes surgir { from { opacity: 0; transform: translateY(8px); } }
 .surgir { animation: surgir 0.35s ease-out both; }
 
+.barre { background: linear-gradient(90deg, #8b5cf6, #22d3ee); transition: width 0.4s; }
+
+.confettis { position: fixed; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
+.confettis i { position: absolute; top: -1rem; width: 0.55rem; height: 0.9rem; border-radius: 0.15rem; animation: tomber linear both; }
+@keyframes tomber {
+  70% { opacity: 1; }
+  100% { transform: translate(var(--derive), 105vh) rotate(var(--tour)); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .confettis { display: none; }
+  .barre { transition: none; }
   .case-retournee, .surgir { animation: none; }
   a.lueur:hover { transform: none; }
 }

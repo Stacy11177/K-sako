@@ -1,15 +1,15 @@
 "use client";
 import Link from "next/link";
+import { type Journee, journeeFinie, modesFinis } from "@/lib/bilan";
 import { MODES } from "@/lib/modes";
 import { lireStats, serieActuelle } from "@/lib/stats";
-import { lirePartie } from "@/lib/storage";
-import type { ModeId } from "@/lib/types";
+import { type EtatPartie, lireJournee } from "@/lib/storage";
+import { Bilan } from "./Bilan";
 import { Icone } from "./Icone";
 import { Decompte } from "./Decompte";
 import { useNumeroDuJour } from "./useJour";
 
-function etatDuJour(mode: ModeId, numero: number) {
-  const { essais, fin } = lirePartie(mode, numero);
+function etatDuJour({ essais, fin }: EtatPartie) {
   const n = `${essais.length} essai${essais.length > 1 ? "s" : ""}`;
   if (fin === "gagne") return { texte: `✓ Trouvé en ${n}`, style: "case-vert" };
   if (fin === "perdu") return { texte: "✕ Raté", style: "case-rouge" };
@@ -17,17 +17,34 @@ function etatDuJour(mode: ModeId, numero: number) {
   return { texte: "À jouer", style: "bg-creux" };
 }
 
+function Progression({ journee, numero }: { journee: Journee; numero: number }) {
+  const finis = modesFinis(journee).length;
+  if (journeeFinie(journee)) return <Bilan journee={journee} numero={numero} className="w-full max-w-md" />;
+  return (
+    <div className="w-full max-w-md">
+      <p id="progression" className="mb-2 text-center text-sm text-doux">
+        <strong className="text-encre">{finis}/{MODES.length}</strong> modes terminés aujourd'hui
+      </p>
+      <div role="progressbar" aria-labelledby="progression" aria-valuemin={0} aria-valuemax={MODES.length} aria-valuenow={finis} className="h-2 overflow-hidden rounded-full bg-creux">
+        <div className="barre h-full rounded-full" style={{ width: `${(finis / MODES.length) * 100}%` }} />
+      </div>
+    </div>
+  );
+}
+
 /** Mosaïque des modes : une tuile de couleur par jeu. */
 export function Accueil() {
   const numero = useNumeroDuJour();
+  const journee = numero === null ? null : lireJournee(numero);
   return (
     <>
-      <div className="mt-5 mb-8 flex min-h-11 justify-center">
+      <div className="mt-5 mb-8 flex min-h-24 flex-col items-center gap-5">
         {numero && <div className="flex items-center rounded-full border border-trait bg-papier px-4 py-2"><Decompte numero={numero} /></div>}
+        {numero && journee && <Progression journee={journee} numero={numero} />}
       </div>
       <ul className="grid gap-3 sm:grid-cols-6 sm:gap-4">
         {MODES.map((m, i) => {
-          const etat = numero === null ? null : etatDuJour(m.id, numero);
+          const etat = journee && etatDuJour(journee[m.id]);
           const serie = numero === null ? 0 : serieActuelle(lireStats(m.id), numero);
           return (
             <li key={m.id} data-mode={m.id} className={i < 2 ? "sm:col-span-3" : "sm:col-span-2"}>

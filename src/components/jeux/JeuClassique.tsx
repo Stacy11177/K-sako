@@ -3,7 +3,7 @@ import { comparerAnimes } from "@/lib/compare";
 import { Indices } from "../Indices";
 import type { PropsJeu } from "../Jeu";
 import { Partie } from "../Partie";
-import { animes, animesCherchables, reponseAnime, useReponse } from "./commun";
+import { animes, animesCherchables, reponseAnime, reponseDe, useReponse } from "./commun";
 
 export default function JeuClassique({ contexte }: PropsJeu) {
   const r = useReponse("classique", contexte, animes);
@@ -25,6 +25,7 @@ export default function JeuClassique({ contexte }: PropsJeu) {
       comparer={(p) => comparerAnimes(p, r)}
       enTete={(essais, fini) => !fini && <Indices indices={indices} essais={essais} />}
       reponse={reponseAnime(r)}
+      titreDuJour={(n) => reponseDe("classique", n, animes).titre}
     />
   );
 }

@@ -19,6 +19,11 @@ export default function Page() {
         Tu peux répondre avec le titre français, japonais ou anglais, ou même une abréviation : « L'Attaque des Titans »,
         « Shingeki no Kyojin » et « SNK » mènent au même anime.
       </p>
+      <h2>Installer Kézako sur ton téléphone</h2>
+      <p>
+        Sur iPhone, ouvre le site dans Safari, touche Partager puis « Sur l'écran d'accueil ». Sur Android, ouvre le menu
+        de Chrome puis choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ». Une connexion reste nécessaire pour jouer.
+      </p>
       <h2>D'où viennent les données ?</h2>
       <p>
         Les titres français, les emojis, les citations et une grande partie des fiches sont rédigés à la main.

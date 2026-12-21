@@ -10,12 +10,17 @@ export const animesCherchables = animes.map((a) => ({ ...a, detail: [a.alias[0],
 
 export const animeParId = (id: string) => animes.find((a) => a.id === id)!;
 
+/** Réponse prévue par le calendrier pour un jour donné. */
+export const reponseDe = <T extends { id: string }>(mode: ModeId, numero: number, base: T[]): T => {
+  const id = reponseDuJour(calendrier, mode, numero);
+  return base.find((x) => x.id === id) ?? base[0];
+};
+
 /** Réponse du calendrier, ou tirage au hasard en illimité (stable pendant la partie). */
 export function useReponse<T extends { id: string }>(mode: ModeId, contexte: Contexte, base: T[]): T {
   const [reponse] = useState(() => {
     if (contexte.type === "illimite") return base[Math.floor(Math.random() * base.length)];
-    const id = reponseDuJour(calendrier, mode, contexte.numero);
-    return base.find((x) => x.id === id) ?? base[0];
+    return reponseDe(mode, contexte.numero, base);
   });
   return reponse;
 }

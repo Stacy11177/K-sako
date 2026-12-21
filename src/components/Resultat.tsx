@@ -1,31 +1,28 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { urlDuSite } from "@/config";
+import { journeeFinie, modeSuivant } from "@/lib/bilan";
 import type { Statut } from "@/lib/compare";
 import { modeParId } from "@/lib/modes";
 import { texteResultat } from "@/lib/share";
+import { lireJournee } from "@/lib/storage";
 import type { ModeId } from "@/lib/types";
+import { Bilan } from "./Bilan";
 import { Decompte } from "./Decompte";
 import type { Contexte, Reponse } from "./Partie";
+import { Partage } from "./Partage";
 import { ResumeStats } from "./ResumeStats";
 
 type Props = {
   mode: ModeId; contexte: Contexte; gagne: boolean; essais: number; grille: Statut[][]; reponse: Reponse;
 };
 
-async function copier(texte: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(texte);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export function Resultat({ mode, contexte, gagne, essais, grille, reponse }: Props) {
-  const [copie, setCopie] = useState<"non" | "oui" | "echec">("non");
   const [imageCassee, setImageCassee] = useState(false);
   const { nom, maxEssais } = modeParId(mode);
+  const [journee] = useState(() => (contexte.type === "quotidien" ? lireJournee(contexte.numero) : null));
+  const suivant = journee && modeSuivant(journee, mode);
   const texte = texteResultat({
     nomMode: nom, gagne, essais, maxEssais, grille,
     numero: contexte.type === "illimite" ? undefined : contexte.numero,
@@ -49,22 +46,16 @@ export function Resultat({ mode, contexte, gagne, essais, grille, reponse }: Pro
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="button" className="bouton bouton-plein" onClick={async () => setCopie((await copier(texte)) ? "oui" : "echec")}>
-          {copie === "oui" ? "Résultat copié" : "Copier mon résultat"}
-        </button>
-        {contexte.type === "illimite" && (
-          <button type="button" className="bouton" onClick={contexte.suivante}>Partie suivante</button>
-        )}
-        {contexte.type === "quotidien" && <Decompte numero={contexte.numero} />}
+      <div className="mt-5">
+        <Partage texte={texte} nom="résultat">
+          {contexte.type === "illimite" && (
+            <button type="button" className="bouton" onClick={contexte.suivante}>Partie suivante</button>
+          )}
+          {suivant && <Link href={`/${suivant.id}/`} className="bouton">Mode suivant&nbsp;: {suivant.nom}&nbsp;→</Link>}
+        </Partage>
       </div>
-      <p aria-live="polite" className="sr-only">{copie === "oui" && "Résultat copié dans le presse-papiers"}</p>
-      {copie === "echec" && (
-        <label className="mt-3 block text-sm">
-          La copie automatique est bloquée. Sélectionne ce texte :
-          <textarea readOnly rows={Math.min(12, texte.split("\n").length)} value={texte} onFocus={(e) => e.target.select()} className="mt-1 w-full rounded-xl bg-creux p-3" />
-        </label>
-      )}
+      {contexte.type === "quotidien" && <div className="mt-4"><Decompte numero={contexte.numero} /></div>}
+      {contexte.type === "quotidien" && journee && journeeFinie(journee) && <Bilan journee={journee} numero={contexte.numero} className="mt-5" />}
 
       {contexte.type === "quotidien" && <div className="mt-6"><ResumeStats mode={mode} aujourdhui={contexte.numero} /></div>}
       {contexte.type === "archive" && <p className="mt-4 text-sm text-doux">Les archives ne comptent pas dans tes statistiques.</p>}
