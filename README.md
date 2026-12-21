@@ -28,7 +28,7 @@ npm run dev        # http://localhost:3000
 | `npm test` | Tests : comparaison, calendrier, recherche, statistiques, données |
 | `npm run typecheck` | Vérification des types |
 | `npm run build` | Export statique dans `out/` |
-| `npm run preview` | Sert `out/` sous `/K-sako/`, comme en ligne |
+| `npm run preview` | Sert `out/`, comme en ligne |
 
 ## Déploiement
 
