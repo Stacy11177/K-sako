@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 // L'adresse suit le dépôt : https://<compte>.github.io/<dépôt>/, ou la racine si le
 // dépôt s'appelle <compte>.github.io. En développement, le basePath reste vide.
-const depot = process.env.GITHUB_REPOSITORY ?? "Stacy11177/K-sako";
+const depot = process.env.GITHUB_REPOSITORY ?? "kezako-anime/kezako-anime.github.io";
 const [compte, nom] = depot.split("/");
 const hote = `${compte.toLowerCase()}.github.io`;
 const basePath =

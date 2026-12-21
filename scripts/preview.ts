@@ -1,11 +1,11 @@
-// Sert le dossier out/ sous /K-sako/, comme GitHub Pages : npm run preview
-// (BASE="" pour un site construit à la racine).
+// Sert le dossier out/ à la racine, comme GitHub Pages : npm run preview
+// (BASE="/nom" pour un site servi dans un sous-dossier).
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { chemin } from "./fichiers.ts";
 
-const BASE = process.env.BASE ?? "/K-sako";
+const BASE = process.env.BASE ?? "";
 const RACINE = chemin("out");
 const PORT = Number(process.env.PORT) || 4173;
 const TYPES: Record<string, string> = {

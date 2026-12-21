@@ -2,7 +2,7 @@
 
 Cinq jeux quotidiens en français pour deviner l'anime, le personnage ou le manga du jour, façon Wordle.
 
-**Site : https://stacy11177.github.io/K-sako/**
+**Site : https://kezako-anime.github.io/**
 
 | Mode | Principe |
 | --- | --- |
@@ -95,7 +95,7 @@ Avant d'activer la publicité :
 2. Activer `consentement`, brancher la régie dans `src/components/EmplacementPub.tsx` et mettre à jour la page Confidentialité.
 3. Relire les [conditions de l'API AniList](https://docs.anilist.co/guide/terms-of-use) sur l'usage commercial.
 
-Sous `github.io/K-sako/`, les moteurs de recherche ne lisent pas `robots.txt` (ils le cherchent à la racine du domaine). Déclarer `sitemap.xml` dans la Google Search Console, ou utiliser un domaine à soi.
+Pour le référencement, déclarer `sitemap.xml` dans la Google Search Console.
 
 ## Compteur de visites
 
