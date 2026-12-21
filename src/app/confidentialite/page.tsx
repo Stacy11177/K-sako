@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { RefusAudience } from "@/components/Audience";
 import { PageTexte } from "@/components/PageTexte";
 import { config } from "@/config";
 import { metadonnees } from "@/lib/seo";
 
 export const metadata = metadonnees(
   "Politique de confidentialité",
-  "Kézako n'utilise ni compte, ni cookie, ni outil de mesure d'audience. Tes statistiques restent sur ton appareil.",
+  "Kézako n'utilise ni compte, ni cookie. Tes statistiques restent sur ton appareil.",
   "/confidentialite/",
 );
 
@@ -14,8 +15,8 @@ export default function Page() {
     <PageTexte titre="Politique de confidentialité">
       <p>Dernière mise à jour : {config.derniereMiseAJourLegale}.</p>
       <p>
-        <strong>En bref :</strong> pas de compte, pas de cookie, pas de mesure d'audience, pas de publicité. Nous ne
-        recevons aucune donnée sur toi.
+        <strong>En bref :</strong> pas de compte, pas de cookie, pas de publicité.{" "}
+        {config.compteur ? "Les visites sont comptées de façon anonyme." : "Nous ne recevons aucune donnée sur toi."}
       </p>
       <h2>Ce qui est enregistré sur ton appareil</h2>
       <p>Le site garde dans le stockage local de ton navigateur :</p>
@@ -42,6 +43,18 @@ export default function Page() {
         </li>
       </ul>
       <p>Les polices de caractères sont hébergées avec le site : aucune requête n'est faite à Google.</p>
+      {config.compteur && (
+        <>
+          <h2>Comptage des visites</h2>
+          <p>
+            Pour savoir combien de personnes jouent, le site signale à <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a> les
+            pages ouvertes, le site d'où tu viens et le mode et le niveau des parties terminées. Aucun cookie n'est déposé et tes réponses ne sont
+            pas transmises. GoatCounter reçoit ton adresse IP avec la demande, comme tout serveur, et nous ne voyons que
+            des totaux. Si ton navigateur demande à ne pas être suivi, rien n'est envoyé.
+          </p>
+          <RefusAudience />
+        </>
+      )}
       <h2>Publicité et cookies</h2>
       <p>
         Le site n'affiche pas de publicité aujourd'hui. Si cela change, cette page sera mise à jour et aucun cookie
@@ -49,8 +62,8 @@ export default function Page() {
       </p>
       <h2>Tes droits</h2>
       <p>
-        Le RGPD te donne un droit d'accès, de rectification et d'effacement de tes données. Comme nous n'en détenons
-        aucune, tout se passe sur ton appareil. Pour toute question, utilise la <Link href="/contact/">page de contact</Link>.
+        Le RGPD te donne un droit d'accès, de rectification et d'effacement de tes données. Nous n'en détenons
+        aucune qui permette de t'identifier : tes parties restent sur ton appareil. Pour toute question, utilise la <Link href="/contact/">page de contact</Link>.
         Tu peux aussi t'adresser à la <a href="https://www.cnil.fr">CNIL</a>.
       </p>
     </PageTexte>

@@ -97,6 +97,10 @@ Avant d'activer la publicité :
 
 Sous `github.io/K-sako/`, les moteurs de recherche ne lisent pas `robots.txt` (ils le cherchent à la racine du domaine). Déclarer `sitemap.xml` dans la Google Search Console, ou utiliser un domaine à soi.
 
+## Compteur de visites
+
+Créer un site sur [goatcounter.com](https://www.goatcounter.com), puis mettre son code dans `compteur` (`src/config.ts`). Pages vues et parties terminées, sans cookie. Vide = désactivé.
+
 ## Droits
 
 Site de fans, non affilié aux ayants droit. Ne pas ajouter de capture d'épisode, de musique ni de logo officiel ; garder des citations courtes, toujours attribuées ; n'afficher une jaquette qu'après une bonne réponse, en petit.

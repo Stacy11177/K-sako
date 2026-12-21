@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Case, Statut } from "@/lib/compare";
+import { compter } from "@/lib/audience";
 import { reglage } from "@/lib/niveaux";
 import type { Cherchable } from "@/lib/search";
 import { enregistrerResultat } from "@/lib/stats";
@@ -75,6 +76,7 @@ export function Partie<T extends Cherchable>(props: Props<T>) {
     setEtat(suivant);
     if (numero !== null) ecrireLocal(clePartie(mode, numero, niveau), suivant);
     if (!suivant.fin) return;
+    compter(`partie-finie/${contexte.type}/${mode}/${niveau}`, true);
     if (contexte.type === "quotidien") enregistrerResultat(mode, contexte.numero, suivant.fin === "gagne", suivant.essais.length, niveau);
     minuterie.current = setTimeout(() => setResultatVisible(true), delai);
   };
