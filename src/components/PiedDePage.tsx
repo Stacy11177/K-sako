@@ -13,7 +13,7 @@ export function PiedDePage() {
     <footer className="mt-12 border-t border-trait">
       <div className="mx-auto max-w-5xl px-4 py-6 text-sm">
         <EmplacementPub id="pied" />
-        <ul className="-mx-2 flex flex-wrap font-semibold">
+        <ul className="-mx-2 grid grid-cols-2 font-semibold sm:flex">
           {LIENS.map(([href, nom]) => (
             <li key={href}><Link href={href} className="block px-2 py-2 hover:underline">{nom}</Link></li>
           ))}

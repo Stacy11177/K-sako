@@ -12,6 +12,7 @@ export type Anime = {
   cadre: string[];
   /** Épisodes de la première série ; null = toujours en cours de diffusion. */
   episodes: number | null;
+  film?: boolean;
   /** 4 emojis, du plus vague au plus évident. Vide si pas encore rédigés. */
   emojis: string[];
   /** Personnage principal, donné en indice. */

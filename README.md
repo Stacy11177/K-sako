@@ -44,6 +44,7 @@ Si le dépôt change de nom, ou si le site passe sur son propre domaine, modifie
 data/titres-fr.json          titres français et alias (à modifier à la main)
 data/sources/*.json          fiches rédigées à la main (complements.json complète les ajouts AniList)
 data/exclusions.json         titres d'AniList à garder hors du jeu
+data/inclusions.json         suites, films et classiques à ajouter quand même
 data/anilist-cache/*.json    réponses d'AniList, créées par le script
 data/a-completer.json        ce qu'AniList ne sait pas dire (créé par le script)
 src/data/*.json              fichiers générés, à ne pas modifier
@@ -60,15 +61,20 @@ npm test
 
 ```bash
 npm run data:anilist               # remplit le cache s'il est vide
-npm run data:anilist -- --refresh  # refait les requêtes
+npm run data:anilist -- --refresh  # refait les requêtes (--refresh=mangas pour une seule liste)
+npm run data:magazines             # magazines des mangas, depuis Kitsu
 npm run data
 ```
 
-Le script vise 500 animés, 370 mangas et 800 personnages, avec une requête toutes les 2,2 secondes, et ne garde que les champs utiles au jeu.
+Le script espace ses requêtes et ne garde que les champs utiles au jeu.
 
-- **Animés** : les données factuelles d'AniList complètent les fiches, ajoutent les jaquettes et de nouveaux titres. Sans 4 emojis rédigés dans `data/sources/complements.json`, un animé ajouté ainsi reste absent du mode Emoji.
-- **Personnages et mangas** : AniList ne fournit ni couleur de cheveux, ni affiliation, ni magazine. Les entrées concernées sont listées dans `data/a-completer.json` ; elles entrent dans le jeu une fois recopiées et complétées dans `data/sources/`.
+- **Il manque un anime ?** Ajouter son titre japonais (romaji) et son année dans `recherches`, dans `data/inclusions.json`, puis relancer `npm run data:anilist` et `npm run data`. Pour une suite ou un film déjà en cache, son identifiant AniList dans `animes` ou `films` suffit.
+- **Il manque un manga ?** AniList ne donne pas le magazine : il vient de Kitsu, ou de `mangas` dans `data/inclusions.json` (identifiant AniList et magazine).
+- **Emojis** : sans 4 emojis rédigés dans `data/sources/complements.json`, un animé ajouté reste absent du mode Emoji.
+- **Personnages** : AniList ne fournit ni couleur de cheveux ni affiliation. Les manquants sont listés dans `data/a-completer.json` ; ils entrent dans le jeu une fois complétés dans `data/sources/`.
 - **`"aVerifier"`** dans `data/sources/mangas.json` : série terminée dont le nombre de tomes n'est pas confirmé. Elle reste hors du jeu tant que `tomes` est vide.
+
+En mode Illimité, les réponses sont tirées parmi les 500 animés et 400 mangas les plus populaires. Les autres restent proposables.
 
 ### Calendrier
 

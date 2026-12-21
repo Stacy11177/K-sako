@@ -26,6 +26,8 @@ describe("deduire", () => {
     expect(texte([tomes(10, 40), tomes(null, 40)])).toBe("11 ou plus");
     expect(texte([tomes(100, 40), tomes(10, 40)])).toBe("entre 11 et 99");
   });
+  it("compte un film pour un épisode", () =>
+    expect(texte([[{ label: "Épisodes", valeur: "1 (film)", statut: "rouge", fleche: "haut" }]])).toBe("2 ou plus, ou sans fin"));
   it("élimine les valeurs fausses des cases jaunes", () => {
     expect(texte([genres("Action, Drame", "jaune")])).toBe("Action ou Drame");
     expect(texte([genres("Action, Drame", "jaune"), genres("Action", "rouge")])).toBe("avec Drame");

@@ -1,7 +1,8 @@
 // Récupère depuis AniList uniquement ce que le jeu utilise, et le met en cache
 // dans data/anilist-cache/. À lancer à la main, rarement : npm run data:anilist
 //
-//   --refresh   refait les requêtes même si le cache existe
+//   --refresh          refait toutes les requêtes même si le cache existe
+//   --refresh=mangas   refait seulement cette liste (animes, films, mangas, personnages)
 //
 // Conditions d'AniList respectées : requêtes espacées, volume limité aux cibles
 // ci-dessous, réponses conservées dans le dépôt, aucune image téléchargée.
@@ -9,10 +10,10 @@ import { existsSync, mkdirSync } from "node:fs";
 import { type MediaAniList, type PersonnageAniList, trouverMedia } from "./anilist.ts";
 import { chemin, ecrireListe, lire } from "./fichiers.ts";
 
-const CIBLES = { animes: 500, personnages: 800, mangas: 370 };
+const CIBLES = { animes: 1100, films: 150, personnages: 800, mangas: 1000 };
 const PAUSE_MS = 2200; // moins de 30 requêtes par minute
 const API = "https://graphql.anilist.co";
-const refaire = process.argv.includes("--refresh");
+const refaire = (nom: string) => process.argv.includes("--refresh") || process.argv.includes(`--refresh=${nom}`);
 const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 let derniere = 0;
@@ -46,7 +47,7 @@ async function interroger<T>(query: string, variables: object = {}): Promise<T> 
   }
 }
 
-const COMMUN = `id title{romaji english native} synonyms startDate{year} status popularity genres coverImage{medium}
+const COMMUN = `id idMal format countryOfOrigin title{romaji english native} synonyms startDate{year} status popularity genres coverImage{medium}
   relations{edges{relationType node{type format}}}`;
 const ANIME = `${COMMUN} episodes source studios(isMain:true){nodes{name}} tags{name rank}
   characters(role:MAIN,sort:FAVOURITES_DESC,perPage:1){nodes{name{full}}}`;
@@ -72,14 +73,12 @@ function alleger({ relations, characters, staff, tags, ...m }: Brut): MediaAniLi
   };
 }
 
-async function medias(type: "ANIME" | "MANGA", cible: number, champs: string): Promise<MediaAniList[]> {
-  const formats = type === "ANIME" ? "[TV,ONA,TV_SHORT]" : "[MANGA]";
-  const pays = type === "MANGA" ? ",countryOfOrigin:JP" : "";
+async function medias(type: "ANIME" | "MANGA", cible: number, champs: string, formats: string): Promise<MediaAniList[]> {
   const liste: MediaAniList[] = [];
   for (let page = 1; liste.filter((m) => !m.suite).length < cible; page++) {
     const d = await interroger<{ Page: { pageInfo: { hasNextPage: boolean }; media: Brut[] } }>(
       `query($page:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage}
-        media(type:${type},sort:POPULARITY_DESC,isAdult:false,format_in:${formats}${pays}){${champs}}}}`,
+        media(type:${type},sort:POPULARITY_DESC,isAdult:false,format_in:${formats}){${champs}}}}`,
       { page },
     );
     liste.push(...d.Page.media.map(alleger));
@@ -149,7 +148,7 @@ async function personnages(cible: number): Promise<PersonnageAniList[]> {
 
 async function etape(nom: string, recuperer: () => Promise<unknown[]>, ajouter?: (liste: any[]) => Promise<void>) {
   const fichier = `data/anilist-cache/${nom}.json`;
-  const enCache = !refaire && existsSync(chemin(fichier));
+  const enCache = !refaire(nom) && existsSync(chemin(fichier));
   console.log(`${nom} :${enCache ? " déjà en cache (--refresh pour actualiser)" : ""}`);
   const liste = enCache ? lire<unknown[]>(fichier) : await recuperer();
   if (!enCache) ecrireListe(fichier, liste);
@@ -162,12 +161,19 @@ async function etape(nom: string, recuperer: () => Promise<unknown[]>, ajouter?:
 mkdirSync(chemin("data/anilist-cache"), { recursive: true });
 type Titres = Record<string, { fr: string; alias: string[] }>;
 const titres = lire<{ animes: Titres; mangas: Titres }>("data/titres-fr.json");
+/** Classiques trop peu populaires sur AniList pour être dans le haut du classement. */
+const recherches = lire<{ recherches: { titre: string; annee: number }[] }>("data/inclusions.json").recherches;
+const parTitre: Titres = Object.fromEntries(recherches.map((r) => [r.titre, { fr: r.titre, alias: [] }]));
 const choisis = (f: string) => lire<{ id: string; annee: number }[]>(`data/sources/${f}.json`);
 
 try {
-  await etape("animes", () => medias("ANIME", CIBLES.animes, ANIME),
-    (l) => completer(l, "ANIME", ANIME, choisis("animes"), titres.animes));
-  await etape("mangas", () => medias("MANGA", CIBLES.mangas, MANGA),
+  await etape("animes", () => medias("ANIME", CIBLES.animes, ANIME, "[TV,ONA,TV_SHORT]"),
+    async (l) => {
+      await completer(l, "ANIME", ANIME, choisis("animes"), titres.animes);
+      await completer(l, "ANIME", ANIME, recherches.map((r) => ({ id: r.titre, annee: r.annee })), parTitre);
+    });
+  await etape("films", () => medias("ANIME", CIBLES.films, ANIME, "[MOVIE]"));
+  await etape("mangas", () => medias("MANGA", CIBLES.mangas, MANGA, "[MANGA]"),
     (l) => completer(l, "MANGA", MANGA, choisis("mangas"), { ...titres.animes, ...titres.mangas }));
   await etape("personnages", () => personnages(CIBLES.personnages));
   console.log("\nTerminé. Lancez maintenant : npm run data");

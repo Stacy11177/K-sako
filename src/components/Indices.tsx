@@ -12,13 +12,13 @@ export function Indices({ indices, essais }: { indices: Indice[]; essais: number
         const manque = apres - essais;
         if (manque > 0)
           return (
-            <li key={nom} className="flex-1 basis-40 rounded-2xl border border-dashed border-trait px-4 py-2.5 text-sm text-doux">
+            <li key={nom} className="flex-1 basis-32 rounded-2xl border border-dashed border-trait px-4 py-2.5 text-sm text-doux">
               <span className="block font-medium text-encre">{nom}</span>
               dans {manque} essai{manque > 1 ? "s" : ""}
             </li>
           );
         return (
-          <li key={nom} className="flex-1 basis-40">
+          <li key={nom} className="flex-1 basis-32">
             {ouverts.includes(nom) ? (
               <div className="surgir h-full vignette px-4 py-2.5">
                 <span className="block text-sm">{nom}</span>

@@ -69,7 +69,7 @@ export function Accueil() {
           ["/archives/", "Archives", "Rattrape les jours que tu as manqués."],
         ].map(([href, nom, texte]) => (
           <li key={href}>
-            <Link href={href} className="vignette block p-5 transition-colors hover:border-lien! sm:p-6">
+            <Link href={href} className="vignette block h-full p-5 transition-colors hover:border-lien! sm:p-6">
               <span className="font-titre text-2xl">{nom}</span>
               <span className="block text-doux">{texte}</span>
             </Link>

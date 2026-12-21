@@ -12,8 +12,11 @@ const LUS: Record<Statut, string> = { vert: "identique", jaune: "proche ou en pa
 /** Écart entre deux cases qui se retournent, en millisecondes. */
 export const DECALAGE = 130;
 
+/** Un mot long passe en plus petit, plutôt que d'être coupé au milieu. */
+const motLong = (valeur: string) => valeur.split(/[\s-]/).some((m) => m.length > 10);
+
 export function LigneCases({ titre, cases, animer }: { titre: string; cases: Case[]; animer: boolean }) {
-  const colonnes = { 5: "sm:grid-cols-5", 6: "sm:grid-cols-6", 7: "sm:grid-cols-7" }[cases.length];
+  const colonnes = { 5: "sm:grid-cols-5", 6: "sm:grid-cols-6", 7: "md:grid-cols-7" }[cases.length];
   return (
     <li className="vignette p-2.5 sm:p-3.5">
       <h3 className="mb-2 px-1 text-lg leading-tight font-medium">{titre}</h3>
@@ -22,10 +25,10 @@ export function LigneCases({ titre, cases, animer }: { titre: string; cases: Cas
           <li
             key={c.label}
             style={animer ? { animationDelay: `${i * DECALAGE}ms` } : undefined}
-            className={`relative flex min-h-18 rounded-xl flex-col justify-center px-1.5 py-1.5 text-center sm:col-span-1! ${largeur(cases.length, i)} ${STYLES[c.statut]} ${animer ? "case-retournee" : ""}`}
+            className={`relative flex min-h-18 rounded-xl flex-col justify-center px-1 pt-3.5 pb-2 text-center ${cases.length === 7 ? "md:col-span-1!" : "sm:col-span-1!"} ${largeur(cases.length, i)} ${STYLES[c.statut]} ${animer ? "case-retournee" : ""}`}
           >
             <span className="text-[0.6875rem] leading-tight">{c.label}</span>
-            <span className="text-[0.8125rem] leading-tight font-medium wrap-break-word hyphens-auto">
+            <span className={`leading-tight font-medium wrap-break-word ${motLong(c.valeur) ? "text-[0.6875rem]" : "text-[0.8125rem]"}`}>
               {c.valeur}
               {c.fleche && <span aria-hidden="true"> {c.fleche === "haut" ? "↑" : "↓"}</span>}
             </span>

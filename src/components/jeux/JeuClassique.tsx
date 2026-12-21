@@ -6,7 +6,7 @@ import { Partie } from "../Partie";
 import { animes, animesCherchables, reponseAnime, reponseDe, useReponse } from "./commun";
 
 export default function JeuClassique({ contexte }: PropsJeu) {
-  const r = useReponse("classique", contexte, animes);
+  const r = useReponse("classique", contexte, animes, 500);
   const indices = [
     r.emojis.length
       ? { nom: "Emojis", apres: 4, contenu: <span className="text-xl whitespace-nowrap">{r.emojis.join("")}</span> }
