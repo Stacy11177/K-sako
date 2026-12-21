@@ -34,7 +34,7 @@ export function Entete() {
           <div className="lg:order-last"><BoutonTheme /></div>
         </div>
         <nav aria-label="Modes de jeu" className="min-w-0 lg:ml-auto">
-          <ul className="relative -mx-4 flex gap-1 overflow-x-auto px-4 py-3 [scrollbar-width:none] lg:mx-0 lg:p-0">
+          <ul className="relative -mx-4 flex gap-1 overflow-x-auto px-4 py-3 [mask-image:linear-gradient(90deg,transparent,#000_1rem,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] md:[mask-image:none] lg:mx-0 lg:p-0">
             {LIENS.map((l) => {
               const ici = chemin === l.href || `${chemin}/` === l.href;
               return (

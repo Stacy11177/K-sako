@@ -27,8 +27,8 @@ export default function Page() {
       <h2>D'où viennent les données ?</h2>
       <p>
         Les titres français, les emojis, les citations et une grande partie des fiches sont rédigés à la main.
-        Des informations factuelles et les jaquettes peuvent venir de <a href="https://anilist.co">AniList</a>.
-        Kézako n'est pas affilié à AniList.
+        Des informations factuelles et les jaquettes peuvent venir de <a href="https://anilist.co">AniList</a>, et les magazines de <a href="https://kitsu.io">Kitsu</a>.
+        Kézako n'est pas affilié à ces sites.
       </p>
       <p>Une erreur dans une fiche ? <Link href="/contact/">Signale-la</Link>, elle sera corrigée.</p>
       <h2>Respect des œuvres</h2>

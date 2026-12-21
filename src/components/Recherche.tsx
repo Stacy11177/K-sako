@@ -13,6 +13,7 @@ type Props<T extends Cherchable> = {
 export function Recherche<T extends Cherchable>({ items, exclus, libelle, exemple, onChoisir }: Props<T>) {
   const id = useId();
   const champ = useRef<HTMLInputElement>(null);
+  const bloc = useRef<HTMLDivElement>(null);
   const [texte, setTexte] = useState("");
   const [actif, setActif] = useState(0);
   const [ouvert, setOuvert] = useState(false);
@@ -25,7 +26,16 @@ export function Recherche<T extends Cherchable>({ items, exclus, libelle, exempl
     setActif(0);
     setOuvert(false);
     onChoisir(item);
-    champ.current?.focus();
+    // Au doigt, on referme le clavier pour laisser voir les cases se retourner.
+    if (matchMedia("(pointer: coarse)").matches) champ.current?.blur();
+    else champ.current?.focus();
+  };
+
+  // Au doigt, le clavier cache le bas de l'écran : on remonte le champ pour laisser voir la liste.
+  const ouvrir = () => {
+    setOuvert(true);
+    if (!matchMedia("(pointer: coarse)").matches) return;
+    setTimeout(() => bloc.current?.scrollIntoView({ block: "start", behavior: "smooth" }), 250);
   };
 
   const clavier = (e: React.KeyboardEvent) => {
@@ -43,7 +53,7 @@ export function Recherche<T extends Cherchable>({ items, exclus, libelle, exempl
   };
 
   return (
-    <div className="relative">
+    <div ref={bloc} className="relative scroll-mt-3">
       <label htmlFor={id} className="mb-2 block font-medium">{libelle}</label>
       <div className="invite flex items-center gap-1 pr-2 pl-4">
       <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-doux" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -65,7 +75,7 @@ export function Recherche<T extends Cherchable>({ items, exclus, libelle, exempl
         value={texte}
         placeholder={exemple}
         onChange={(e) => { setTexte(e.target.value); setActif(0); setOuvert(true); }}
-        onFocus={() => setOuvert(true)}
+        onFocus={ouvrir}
         onBlur={() => setOuvert(false)}
         onKeyDown={clavier}
         className="h-15 min-w-0 flex-1 bg-transparent px-2 text-lg outline-none! placeholder:text-base placeholder:text-doux"
@@ -84,7 +94,7 @@ export function Recherche<T extends Cherchable>({ items, exclus, libelle, exempl
       </button>
       </div>
       {visible && (
-        <ul id={`${id}-liste`} role="listbox" aria-label="Suggestions" className="absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-trait bg-(--opaque) p-1.5 shadow-[0_20px_60px_rgb(0_0_0/0.35)]">
+        <ul id={`${id}-liste`} role="listbox" aria-label="Suggestions" className="absolute inset-x-0 top-full z-20 mt-2 max-h-[min(20rem,45dvh)] overflow-y-auto overscroll-contain rounded-2xl border border-trait bg-(--opaque) p-1.5 shadow-[0_20px_60px_rgb(0_0_0/0.35)]">
           {resultats.map((r, i) => (
             <li
               key={r.id}
@@ -94,7 +104,8 @@ export function Recherche<T extends Cherchable>({ items, exclus, libelle, exempl
               // mousedown : empêche le champ de perdre le focus avant le clic.
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choisir(r)}
-              onMouseEnter={() => setActif(i)}
+              // Pas onMouseEnter : une souris immobile sous la liste changerait le choix validé par Entrée.
+              onMouseMove={() => i !== actif && setActif(i)}
               className={`cursor-pointer rounded-xl px-3.5 py-2.5 ${i === actif ? "bg-creux" : ""}`}
             >
               <span className="block font-medium">{r.titre}</span>
