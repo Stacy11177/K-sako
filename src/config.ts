@@ -4,8 +4,8 @@ export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const config = {
   nom: "Kézako",
   accroche: "Devine l'anime du jour",
-  origine: "https://stacy11177.github.io",
-  depot: "https://github.com/Stacy11177/K-sako",
+  origine: process.env.NEXT_PUBLIC_ORIGINE ?? "https://stacy11177.github.io",
+  depot: `https://github.com/${process.env.NEXT_PUBLIC_DEPOT ?? "Stacy11177/K-sako"}`,
 
   /** Laisser vide pour rester anonyme (possible seulement pour un site non professionnel). */
   editeur: { nom: "", email: "" },

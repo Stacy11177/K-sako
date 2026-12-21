@@ -1,10 +1,11 @@
 // Sert le dossier out/ sous /K-sako/, comme GitHub Pages : npm run preview
+// (BASE="" pour un site construit à la racine).
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { chemin } from "./fichiers.ts";
 
-const BASE = "/K-sako";
+const BASE = process.env.BASE ?? "/K-sako";
 const RACINE = chemin("out");
 const PORT = Number(process.env.PORT) || 4173;
 const TYPES: Record<string, string> = {
@@ -14,7 +15,7 @@ const TYPES: Record<string, string> = {
 
 createServer((req, res) => {
   const { pathname } = new URL(req.url ?? "/", "http://localhost");
-  if (pathname === "/" || pathname === BASE) return void res.writeHead(302, { Location: `${BASE}/` }).end();
+  if (BASE && (pathname === "/" || pathname === BASE)) return void res.writeHead(302, { Location: `${BASE}/` }).end();
   let fichier = normalize(join(RACINE, decodeURIComponent(pathname.slice(BASE.length))));
   if (existsSync(fichier) && statSync(fichier).isDirectory()) fichier = join(fichier, "index.html");
   const ok = pathname.startsWith(`${BASE}/`) && fichier.startsWith(RACINE + sep) && existsSync(fichier);
