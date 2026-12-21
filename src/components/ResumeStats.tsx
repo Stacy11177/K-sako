@@ -1,0 +1,47 @@
+"use client";
+import { modeParId } from "@/lib/modes";
+import { lireStats, serieActuelle, TRANCHES } from "@/lib/stats";
+import type { ModeId } from "@/lib/types";
+
+/** À n'afficher qu'après le montage : lit le localStorage pendant le rendu. */
+export function ResumeStats({ mode, aujourdhui }: { mode: ModeId; aujourdhui: number }) {
+  const s = lireStats(mode);
+  const { maxEssais } = modeParId(mode);
+  const chiffres = [
+    ["Parties", s.jouees],
+    ["Victoires", s.jouees ? `${Math.round((s.gagnees / s.jouees) * 100)} %` : "–"],
+    ["Série", serieActuelle(s, aujourdhui)],
+    ["Record", s.meilleureSerie],
+  ];
+  const barres = s.repartition.slice(0, maxEssais ?? TRANCHES);
+  const max = Math.max(1, ...barres);
+  return (
+    <div>
+      <dl className="grid grid-cols-4 gap-2 text-center">
+        {chiffres.map(([nom, valeur]) => (
+          <div key={nom} className="flex flex-col-reverse">
+            <dt className="text-xs text-doux sm:text-sm">{nom}</dt>
+            <dd className="font-titre text-xl sm:text-2xl">{valeur}</dd>
+          </div>
+        ))}
+      </dl>
+      {s.gagnees > 0 && (
+        <ol className="mt-4 space-y-1 text-sm" aria-label="Victoires par nombre d'essais">
+          {barres.map((n, i) => (
+            <li key={i} className="flex items-center gap-2">
+              <span className="w-6 text-right tabular-nums">{!maxEssais && i === TRANCHES - 1 ? `${i + 1}+` : i + 1}</span>
+              <span className="flex-1">
+                <span
+                  className={`block min-w-6 px-1.5 text-right font-bold tabular-nums ${n ? "bg-vert text-white" : "bg-trait/15"}`}
+                  style={{ width: `${(n / max) * 100}%` }}
+                >
+                  {n}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}

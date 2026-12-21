@@ -1,0 +1,119 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Macrons des titres japonais (ō, ū) : absents du sous-ensemble latin de la police. */
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 400; font-display: swap; unicode-range: U+14C-14D; src: url("../../node_modules/@fontsource/zen-kaku-gothic-new/files/zen-kaku-gothic-new-118-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 400; font-display: swap; unicode-range: U+16A-16B; src: url("../../node_modules/@fontsource/zen-kaku-gothic-new/files/zen-kaku-gothic-new-59-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 700; font-display: swap; unicode-range: U+14C-14D; src: url("../../node_modules/@fontsource/zen-kaku-gothic-new/files/zen-kaku-gothic-new-118-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 700; font-display: swap; unicode-range: U+16A-16B; src: url("../../node_modules/@fontsource/zen-kaku-gothic-new/files/zen-kaku-gothic-new-59-700-normal.woff2") format("woff2"); }
+
+@theme inline {
+  --color-fond: var(--fond);
+  --color-papier: var(--papier);
+  --color-encre: var(--encre);
+  --color-doux: var(--doux);
+  --color-trait: var(--trait);
+  --color-kezako: var(--kezako);
+  --color-lien: var(--lien);
+  --color-vert: var(--vert);
+  --color-jaune: var(--jaune);
+  --color-rouge: var(--rouge);
+  --font-titre: "Dela Gothic One", Impact, sans-serif;
+  --font-texte: "Zen Kaku Gothic New", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --fond: #f1f1f4;
+  --papier: #ffffff;
+  --encre: #17141c;
+  --doux: #5d5867;
+  --trait: #17141c;
+  --kezako: #e60020;
+  --lien: #b80019;
+  --vert: #147a43;
+  --jaune: #f7c325;
+  --rouge: #a3282b;
+  --trame: rgb(23 20 28 / 0.1);
+}
+
+.dark {
+  color-scheme: dark;
+  --fond: #131116;
+  --papier: #1e1b23;
+  --encre: #f4f2f7;
+  --doux: #aea8b9;
+  --trait: #5a5366;
+  --lien: #ff8a94;
+  --vert: #17824a;
+  --rouge: #8f2a30;
+  --trame: rgb(244 242 247 / 0.07);
+}
+
+body {
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--font-texte);
+}
+
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
+.sur-rouge :focus-visible { outline-color: #fff; }
+
+/* Lignes de vitesse : rayons irréguliers partant du coin du bandeau. */
+.lignes-vitesse {
+  background:
+    repeating-conic-gradient(from 200deg at 92% 130%,
+      transparent 0 1.6deg, rgb(0 0 0 / 0.24) 1.7deg 2deg, transparent 2.1deg 3.4deg,
+      rgb(255 255 255 / 0.2) 3.5deg 3.9deg, transparent 4deg 5.8deg, rgb(0 0 0 / 0.16) 5.9deg 6.7deg,
+      transparent 6.8deg 8.3deg, rgb(255 255 255 / 0.12) 8.4deg 8.6deg, transparent 8.7deg 11deg),
+    var(--kezako);
+}
+
+/* Trame de points, comme les aplats gris d'une planche. */
+.trame {
+  background-image: radial-gradient(var(--trame) 1.4px, transparent 1.5px);
+  background-size: 7px 7px;
+}
+
+.vignette {
+  background-color: var(--papier);
+  border: 2px solid var(--trait);
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--trait);
+  background: var(--papier);
+  font-weight: 700;
+  cursor: pointer;
+}
+.bouton:hover { background: var(--fond); }
+.bouton-plein { background: var(--kezako); border-color: var(--kezako); color: #fff; }
+.bouton-plein:hover { background: #c4001b; }
+
+.prose-kezako h2 { font-family: var(--font-titre); font-size: 1.2rem; margin: 2rem 0 0.5rem; }
+.prose-kezako p, .prose-kezako li { line-height: 1.7; }
+.prose-kezako p + p, .prose-kezako ul { margin-top: 0.75rem; }
+.prose-kezako ul { list-style: square; padding-left: 1.25rem; }
+.prose-kezako a { color: var(--lien); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Une case se retourne : dos neutre, puis face colorée. */
+@keyframes retourner {
+  0% { transform: rotateX(0); background: var(--papier); color: transparent; }
+  50% { transform: rotateX(90deg); background: var(--papier); color: transparent; }
+  50.1% { transform: rotateX(90deg); }
+  100% { transform: rotateX(0); }
+}
+.case-retournee { animation: retourner 0.5s ease-in-out both; }
+
+@keyframes surgir { from { opacity: 0; transform: translateY(8px); } }
+.surgir { animation: surgir 0.3s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .case-retournee, .surgir { animation: none; }
+}
