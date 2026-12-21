@@ -43,6 +43,7 @@ Si le dépôt change de nom, ou si le site passe sur son propre domaine, modifie
 ```
 data/titres-fr.json          titres français et alias (à modifier à la main)
 data/sources/*.json          fiches rédigées à la main (complements.json complète les ajouts AniList)
+data/faciles.json            titres grand public, réserve du niveau Facile
 data/exclusions.json         titres d'AniList à garder hors du jeu
 data/inclusions.json         suites, films et classiques à ajouter quand même
 data/anilist-cache/*.json    réponses d'AniList, créées par le script
@@ -74,7 +75,9 @@ Le script espace ses requêtes et ne garde que les champs utiles au jeu.
 - **Personnages** : AniList ne fournit ni couleur de cheveux ni affiliation. Les manquants sont listés dans `data/a-completer.json` ; ils entrent dans le jeu une fois complétés dans `data/sources/`.
 - **`"aVerifier"`** dans `data/sources/mangas.json` : série terminée dont le nombre de tomes n'est pas confirmé. Elle reste hors du jeu tant que `tomes` est vide.
 
-En mode Illimité, les réponses sont tirées parmi les 500 animés et 400 mangas les plus populaires. Les autres restent proposables.
+### Niveaux
+
+Chaque mode a une réponse par jour et par niveau. Facile : titres de `data/faciles.json`. Moyen et Difficile : tranches de popularité. Essais, indices et tranches se règlent dans `src/lib/niveaux.ts`.
 
 ### Calendrier
 

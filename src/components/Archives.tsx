@@ -4,6 +4,7 @@ import { estMode, modeParId } from "@/lib/modes";
 import { lirePartie } from "@/lib/storage";
 import type { ModeId } from "@/lib/types";
 import { ChoixMode } from "./ChoixMode";
+import { ChoixNiveau, useNiveau } from "./ChoixNiveau";
 import { Jeu } from "./Jeu";
 import { dateLisible } from "./Quotidien";
 import { useNumeroDuJour } from "./useJour";
@@ -15,6 +16,7 @@ export function Archives() {
   const router = useRouter();
   const params = useSearchParams();
   const aujourdhui = useNumeroDuJour();
+  const niveau = useNiveau();
   const demande = params.get("mode");
   const mode: ModeId = estMode(demande) ? demande : "classique";
   const jour = Number(params.get("jour"));
@@ -30,18 +32,20 @@ export function Archives() {
           <p><strong>{modeParId(mode).nom} n<sup>o</sup>&nbsp;{jour}</strong> · {dateLisible(jour)}</p>
           <button type="button" className="bouton" onClick={() => aller(mode)}>Tous les jours</button>
         </div>
-        <div data-mode={mode}><Jeu key={`${mode}-${jour}`} mode={mode} contexte={{ type: "archive", numero: jour }} /></div>
+        <ChoixNiveau className="mb-5" />
+        <div data-mode={mode}><Jeu key={`${niveau}-${mode}-${jour}`} mode={mode} contexte={{ type: "archive", numero: jour, niveau }} /></div>
       </>
     );
 
   const jours = Array.from({ length: aujourdhui - 1 }, (_, i) => aujourdhui - 1 - i);
   return (
     <>
+      <ChoixNiveau className="mt-5" />
       <ChoixMode mode={mode} onChoisir={(m) => aller(m)} />
       {jours.length === 0 && <p>Le premier puzzle vient de sortir : reviens demain pour le retrouver ici.</p>}
       <ul className="grid grid-cols-4 gap-2 sm:grid-cols-7">
         {jours.map((n) => {
-          const { essais, fin } = lirePartie(mode, n);
+          const { essais, fin } = lirePartie(mode, n, niveau);
           const etat = fin ?? (essais.length ? "encours" : "vide");
           return (
             <li key={n}>

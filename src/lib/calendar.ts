@@ -1,4 +1,4 @@
-import type { Calendrier, ModeId } from "./types.ts";
+import type { Calendrier, ModeId, Niveau } from "./types.ts";
 
 const JOUR_MS = 86_400_000;
 const HEURE_MS = 3_600_000;
@@ -39,8 +39,8 @@ export function prochainMinuitParis(instant: number = Date.now()): number {
 }
 
 /** Identifiant de la réponse ; au-delà du calendrier, on repart du début. */
-export function reponseDuJour(calendrier: Calendrier, mode: ModeId, numero: number): string {
-  const jours = calendrier.modes[mode];
+export function reponseDuJour(calendrier: Calendrier, mode: ModeId, numero: number, niveau: Niveau = "moyen"): string {
+  const jours = (niveau === "moyen" ? calendrier.modes : calendrier[niveau])[mode];
   const n = jours.length;
   return jours[(((numero - 1) % n) + n) % n];
 }
@@ -68,6 +68,8 @@ export function genererJours(
   graine: number,
   passe: string[] = [],
   fenetre = 25,
+  /** Réponses du même jour à un autre niveau : à éviter. */
+  pris: string[][] = [],
 ): string[] {
   if (ids.length === 0) throw new Error("Aucun élément pour le calendrier");
   const hasard = aleatoire(graine + passe.length);
@@ -80,7 +82,8 @@ export function genererJours(
     // À la jonction de deux cycles, on écarte ce qui vient de tomber.
     const recents = new Set(jours.slice(-Math.floor(ids.length / 2)));
     const restants = ids.filter((id) => vus.get(id) === minimum);
-    const candidats = restants.filter((id) => !recents.has(id));
+    const libre = (id: string) => pris.every((p) => p[jours.length] !== id);
+    const candidats = restants.filter((id) => !recents.has(id) && libre(id));
     const choix = (candidats.length ? candidats : restants).slice(0, fenetre);
     const id = choix[Math.floor(hasard() * choix.length)];
     jours.push(id);

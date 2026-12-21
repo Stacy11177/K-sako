@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { lirePartie } from "@/lib/storage";
-import type { ModeId } from "@/lib/types";
+import type { ModeId, Niveau } from "@/lib/types";
 
 /** Réponse de la veille, cachée tant que le joueur n'a pas terminé ce puzzle. */
-export function ReponseHier({ mode, numero, titre }: { mode: ModeId; numero: number; titre: string }) {
-  const [visible, setVisible] = useState(() => lirePartie(mode, numero).fin !== null);
+export function ReponseHier({ mode, numero, niveau, titre }: { niveau: Niveau; mode: ModeId; numero: number; titre: string }) {
+  const [visible, setVisible] = useState(() => lirePartie(mode, numero, niveau).fin !== null);
   return (
     <section aria-label="Réponse d'hier" className="vignette px-5 py-4">
       {visible ? (

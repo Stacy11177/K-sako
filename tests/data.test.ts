@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import animes from "@/data/animes.json";
+import faciles from "@/data/faciles.json";
 import calendrier from "@/data/calendrier.json";
 import citations from "@/data/citations.json";
 import mangas from "@/data/mangas.json";
@@ -20,6 +21,16 @@ describe.each(Object.entries(calendrier.modes))("calendrier publié : %s", (mode
   it("ne répète aucune réponse avant d'avoir épuisé la base", () => {
     const n = Math.min(ids.size, 365);
     expect(new Set(jours.slice(0, n)).size).toBe(n);
+  });
+});
+
+describe("niveaux", () => {
+  it.each(["classique", "personnage", "emoji", "citation", "manga"] as const)("%s : réponses valides et différentes chaque jour", (mode) => {
+    const ids = new Set<string>(bases[mode].map((x) => x.id));
+    const { modes: { [mode]: moyen }, facile: { [mode]: facile }, difficile: { [mode]: difficile } } = calendrier;
+    expect(facile.every((id) => (faciles[mode] as string[]).includes(id) && ids.has(id))).toBe(true);
+    expect(difficile.every((id) => !(faciles[mode] as string[]).includes(id) && ids.has(id))).toBe(true);
+    expect(moyen.filter((id, i) => id === facile[i] || id === difficile[i])).toEqual([]);
   });
 });
 

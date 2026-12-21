@@ -1,5 +1,7 @@
 export type ModeId = "classique" | "personnage" | "emoji" | "citation" | "manga";
 
+export type Niveau = "facile" | "moyen" | "difficile";
+
 export type Anime = {
   id: string;
   titre: string;
@@ -58,5 +60,8 @@ export type Citation = {
 export type Calendrier = {
   /** Date (heure de Paris) du puzzle n° 1, au format AAAA-MM-JJ. */
   debut: string;
+  /** Niveau moyen. */
   modes: Record<ModeId, string[]>;
+  facile: Record<ModeId, string[]>;
+  difficile: Record<ModeId, string[]>;
 };

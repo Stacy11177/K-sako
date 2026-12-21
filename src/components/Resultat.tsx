@@ -5,6 +5,7 @@ import { urlDuSite } from "@/config";
 import { journeeFinie, modeSuivant } from "@/lib/bilan";
 import type { Statut } from "@/lib/compare";
 import { modeParId } from "@/lib/modes";
+import { nomNiveau, reglage } from "@/lib/niveaux";
 import { texteResultat } from "@/lib/share";
 import { lireJournee } from "@/lib/storage";
 import type { ModeId } from "@/lib/types";
@@ -20,11 +21,13 @@ type Props = {
 
 export function Resultat({ mode, contexte, gagne, essais, grille, reponse }: Props) {
   const [imageCassee, setImageCassee] = useState(false);
-  const { nom, maxEssais } = modeParId(mode);
-  const [journee] = useState(() => (contexte.type === "quotidien" ? lireJournee(contexte.numero) : null));
+  const { niveau } = contexte;
+  const { nom } = modeParId(mode);
+  const { maxEssais } = reglage(mode, niveau);
+  const [journee] = useState(() => (contexte.type === "quotidien" ? lireJournee(contexte.numero, niveau) : null));
   const suivant = journee && modeSuivant(journee, mode);
   const texte = texteResultat({
-    nomMode: nom, gagne, essais, maxEssais, grille,
+    nomMode: nom, nomNiveau: nomNiveau(niveau), gagne, essais, maxEssais, grille,
     numero: contexte.type === "illimite" ? undefined : contexte.numero,
     url: urlDuSite(contexte.type === "illimite" ? "/illimite/" : `/${mode}/`),
   });
@@ -55,9 +58,9 @@ export function Resultat({ mode, contexte, gagne, essais, grille, reponse }: Pro
         </Partage>
       </div>
       {contexte.type === "quotidien" && <div className="mt-4"><Decompte numero={contexte.numero} /></div>}
-      {contexte.type === "quotidien" && journee && journeeFinie(journee) && <Bilan journee={journee} numero={contexte.numero} className="mt-5" />}
+      {contexte.type === "quotidien" && journee && journeeFinie(journee) && <Bilan niveau={niveau} journee={journee} numero={contexte.numero} className="mt-5" />}
 
-      {contexte.type === "quotidien" && <div className="mt-6"><ResumeStats mode={mode} aujourdhui={contexte.numero} /></div>}
+      {contexte.type === "quotidien" && <div className="mt-6"><ResumeStats niveau={niveau} mode={mode} aujourdhui={contexte.numero} /></div>}
       {contexte.type === "archive" && <p className="mt-4 text-sm text-doux">Les archives ne comptent pas dans tes statistiques.</p>}
     </section>
   );

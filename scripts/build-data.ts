@@ -4,7 +4,8 @@ import {
   aliasDepuis, deduireCadre, deduirePublic, type MediaAniList, nomMagazine, type PersonnageAniList,
   traduireGenres, traduireSource, traduireStatut, traduireStudios, trouverMedia,
 } from "./anilist.ts";
-import { ecrireListe, lire, lireSiPresent } from "./fichiers.ts";
+import { writeFileSync } from "node:fs";
+import { chemin, ecrireListe, lire, lireSiPresent } from "./fichiers.ts";
 import { compacter } from "../src/lib/search.ts";
 import type { Anime, Citation, Manga, Personnage } from "../src/lib/types.ts";
 
@@ -215,6 +216,22 @@ for (const c of citations) {
   exiger(c.texte.length <= 160 && c.personnage, `Citation trop longue ou sans personnage : ${c.id}`);
 }
 for (const m of mangas) exiger(m.auteurs.length && m.magazine, `Manga incomplet : ${m.titre}`);
+const connus = new Set<string>();
+for (const t of lire<{ titres: string[] }>("data/faciles.json").titres) {
+  const a = animes.find((x) => compacter(x.titre) === compacter(t));
+  exiger(a, `faciles.json : titre inconnu « ${t} »`);
+  if (a) connus.add(a.id);
+}
+const titresConnus = new Set(animes.filter((a) => connus.has(a.id) && !a.film).map((a) => compacter(a.titre)));
+const ids = (l: { id: string }[]) => l.map((x) => x.id);
+const faciles = {
+  classique: ids(animes.filter((a) => connus.has(a.id))),
+  // Les héros surtout : un second rôle connu des fans n'est pas « facile ».
+  personnage: ids(personnages.filter((p, i) => connus.has(p.anime) && (p.role === "Protagoniste" || i < 60))),
+  emoji: ids(animes.filter((a) => connus.has(a.id) && a.emojis.length === 4)),
+  citation: ids(citations.filter((c) => connus.has(c.anime))),
+  manga: ids(mangas.filter((m) => connus.has(m.id) || titresConnus.has(compacter(m.titre)))),
+};
 if (erreurs.length) {
   console.error(`${erreurs.length} erreur(s) :\n- ${erreurs.join("\n- ")}`);
   process.exit(1);
@@ -224,6 +241,7 @@ ecrireListe("src/data/animes.json", animes);
 ecrireListe("src/data/personnages.json", personnages);
 ecrireListe("src/data/mangas.json", mangas);
 ecrireListe("src/data/citations.json", citations);
+writeFileSync(chemin("src/data/faciles.json"), `${JSON.stringify(faciles, null, 1)}\n`);
 
 // AniList ne fournit ni couleur de cheveux, ni affiliation, ni magazine : on liste
 // ce qui reste à compléter à la main plutôt que d'inventer des valeurs.

@@ -22,6 +22,6 @@ describe("texteBilan", () => {
     expect(journeeFinie({ ...complete, manga: partie(9, null) })).toBe(false);
   });
   it("regroupe les cinq résultats", () =>
-    expect(texteBilan(complete, 21, "https://exemple.fr/")).toBe(
-      "Kézako n° 21 · 3/5 trouvés\n🟩 Classique · 5 essais\n🟩 Personnage · 1 essai\n🟥 Emoji · X/6\n🟩 Citation · 2/6\n🟥 Manga · abandon\nhttps://exemple.fr/"));
+    expect(texteBilan(complete, 21, "https://exemple.fr/", "moyen")).toBe(
+      "Kézako n° 21 · Moyen · 3/5 trouvés\n🟩 Classique · 5 essais\n🟩 Personnage · 1 essai\n🟥 Emoji · X/6\n🟩 Citation · 2/6\n🟥 Manga · abandon\nhttps://exemple.fr/"));
 });

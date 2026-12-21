@@ -1,12 +1,12 @@
 "use client";
-import { modeParId } from "@/lib/modes";
+import { reglage } from "@/lib/niveaux";
 import { lireStats, serieActuelle, TRANCHES } from "@/lib/stats";
-import type { ModeId } from "@/lib/types";
+import type { ModeId, Niveau } from "@/lib/types";
 
 /** À n'afficher qu'après le montage : lit le localStorage pendant le rendu. */
-export function ResumeStats({ mode, aujourdhui }: { mode: ModeId; aujourdhui: number }) {
-  const s = lireStats(mode);
-  const { maxEssais } = modeParId(mode);
+export function ResumeStats({ mode, niveau, aujourdhui }: { mode: ModeId; niveau: Niveau; aujourdhui: number }) {
+  const s = lireStats(mode, niveau);
+  const { maxEssais } = reglage(mode, niveau);
   const chiffres = [
     ["Parties", s.jouees],
     ["Victoires", s.jouees ? `${Math.round((s.gagnees / s.jouees) * 100)} %` : "–"],
