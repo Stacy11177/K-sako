@@ -55,6 +55,15 @@ export default function Page() {
           <RefusAudience />
         </>
       )}
+      {config.don && (
+        <>
+          <h2>Dons</h2>
+          <p>
+            Le bouton de don ouvre un site extérieur, qui gère le paiement selon ses propres règles. Rien ne lui est
+            envoyé tant que tu ne cliques pas, et Kézako ne voit jamais tes coordonnées bancaires.
+          </p>
+        </>
+      )}
       <h2>Publicité et cookies</h2>
       <p>
         Le site n'affiche pas de publicité aujourd'hui. Si cela change, cette page sera mise à jour et aucun cookie

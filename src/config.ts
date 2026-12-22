@@ -14,6 +14,9 @@ export const config = {
   /** Code du site sur goatcounter.com (compteur de visites sans cookie). Vide = désactivé. */
   compteur: "kezako",
 
+  /** Adresse complète de la page de dons (Ko-fi, Tipeee…). Vide = aucun bouton. */
+  don: "",
+
   /**
    * Publicité et consentement : désactivés. Avant d'activer la publicité,
    * renseigner `editeur`, activer `consentement` et relire la page Confidentialité.

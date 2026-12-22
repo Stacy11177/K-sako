@@ -10,6 +10,7 @@ import { texteResultat } from "@/lib/share";
 import { lireJournee } from "@/lib/storage";
 import type { ModeId } from "@/lib/types";
 import { Bilan } from "./Bilan";
+import { BoutonDon } from "./BoutonDon";
 import { Decompte } from "./Decompte";
 import type { Contexte, Reponse } from "./Partie";
 import { Partage } from "./Partage";
@@ -61,6 +62,7 @@ export function Resultat({ mode, contexte, gagne, essais, grille, reponse }: Pro
       {contexte.type === "quotidien" && journee && journeeFinie(journee) && <Bilan niveau={niveau} journee={journee} numero={contexte.numero} className="mt-5" />}
 
       {contexte.type === "quotidien" && <div className="mt-6"><ResumeStats niveau={niveau} mode={mode} aujourdhui={contexte.numero} /></div>}
+      {gagne && <BoutonDon lieu="resultat" className="mt-6 border-t border-trait pt-5" />}
       {contexte.type === "archive" && <p className="mt-4 text-sm text-doux">Les archives ne comptent pas dans tes statistiques.</p>}
     </section>
   );
